@@ -1,0 +1,6 @@
+# Install in Phase 1 Milestone 3 / dashboard development
+-r requirements.txt
+scikit-learn
+xgboost
+plotly
+streamlit
