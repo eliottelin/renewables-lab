@@ -4,7 +4,7 @@
 **Current task:** P1-M0-T05
 **Phase:** 1 — Renewable Market Value & ML
 **Current milestone:** M0 — Environment and project foundation
-**Status:** T01–T04 validated and confirmed; T05 initial Git snapshot in progress
+**Status:** T01–T04 validated and confirmed; T05 committed and validated, awaiting student review
 
 ## Entries
 
@@ -39,11 +39,12 @@
 - **Blockers:** None.
 - **Next task:** P1-M0-T05.
 
-### 2026-11-26 — P1-M0-T05 (in progress)
-- **Outcome:** Preparing the clean scaffold for its first local Git commit; added `.gitignore` for the environment, data contents, caches, and common credential files.
-- **Evidence:** Initial inspection found no existing Git repository and only the expected scaffold files outside `.venv`.
-- **Validation pending:** Initialize Git, verify ignored paths, inspect staged contents, create the commit, and check repository status.
-- **Completion:** Awaiting validation and student confirmation; optional GitHub hosting has not been requested.
+### 2026-11-26 — P1-M0-T05 (awaiting student review)
+- **Outcome:** Initialized the local repository and committed the clean scaffold. Added `.gitignore` for the environment, data contents, caches, and common credential files; README now points to ROADMAP for the current task.
+- **Evidence / commit:** `73a1d80` — `Initialize learning-first renewables advisory lab`; 15 scaffold files committed. `git diff --cached --check` passed before committing. `git check-ignore` confirmed exclusion of `.venv/bin/python`, representative raw/processed data paths, and `.env`; `git ls-files` contained only the reviewed scaffold. `git status --short` was empty immediately after the initial commit.
+- **What I learned:** Git initialization creates the repository; staging selects files for a snapshot; committing records that snapshot locally. GitHub hosting is a separate optional step.
+- **Blockers:** Sandbox initially denied `.git` writes; elevated initialization, staging, and commit operations succeeded. No remaining technical blocker.
+- **Completion:** Validation passed; checkbox awaits student review and confirmation. Optional GitHub hosting has not been requested. This evidence entry is recorded in a follow-up documentation commit.
 
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID
