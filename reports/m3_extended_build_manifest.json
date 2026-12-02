@@ -1,0 +1,16 @@
+{
+  "experiment_id": "bfd93c246409ae6a",
+  "outputs": {
+    "reports/M3_EXTENDED_FINDINGS.md": "3e1cbfc7c0917dab74ee0ddcc2f18d58f1433f0f246ef2edcc4efb67ea5b34d3",
+    "reports/m3_extended_review.html": "701e8df59c4406f9e8cd490b177f2a28c7514965e2cbf8d3f7cae5759604b86a",
+    "reports/m3_extended_feature_importance.csv": "65f981d2634fec7ebf811fe4b6466ea45d89a74ff7b2d0ab370fbf15ddab93ff",
+    "reports/m3_extended_price_components.csv": "580c8a6f878bedbd379a798145c6918ded6ee97219876411148970b1a08c56ee",
+    "reports/m3_extended_family_comparisons.csv": "4c100573a57c2277f3fe77c4b33b6ad323067d487836da180ea63a6de6727d29",
+    "reports/figures/m3_extended/predictions.png": "e90814237e6fac593dfb1c759e56a03bd37c63f9cfffcb63ffcc47829e40cb23",
+    "reports/figures/m3_extended/models.png": "e5041b87a3762aa446d50f7a32fbdc70b9e30ee9fb4cbf01d167963403c73d13",
+    "reports/figures/m3_extended/monthly.png": "13fbb3b66ef9bcd5b886ccb796e45b4967dff98cc40c6131730df43f3866b74c",
+    "reports/figures/m3_extended/history_features.png": "46d7375cbbef77c5bc6580d2526b47d99ed30d4a1917468a57c822dd90713303",
+    "reports/figures/m3_extended/regimes.png": "488fbcb0f204e977b9df208109201290568805fac40f8075ba7b6163e86c72a7",
+    "reports/figures/m3_extended/importance.png": "46d64d59933bed08ce677efb7e6a46f606d0164e2f05e9ab2e37d1aba55c8adf"
+  }
+}

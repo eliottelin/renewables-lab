@@ -1,0 +1,14 @@
+{
+  "analysis_id": "1bcd9ff95bad93c3",
+  "report_code_sha256": "c1d338a23a05ad21b77d8646c3fc29d7c60d9c3ab59347269eb8135f6edd4395",
+  "outputs": {
+    "reports/figures/m2/01_monthly_capture.png": "6b33e2e31b0e44de023122091c6abdf2235fed639c14d6c296a2ffdf64ee3879",
+    "reports/figures/m2/02_hourly_profiles_and_load.png": "6a39241ceb55b89dd9c0e2f47bc4e158460f8376c4900e4f48f103952a6ba3b0",
+    "reports/figures/m2/03_high_output_days.png": "2b2b5cc50949fd46e1db058b0093f166aa1d9261329f2665ff12017755ee5162",
+    "reports/figures/m2/04_negative_price_exposure.png": "9dab1f363516b942cfb1aa83b808b3f8cb1efaa2927ee9e9d8a6def2eb27a9f0",
+    "reports/figures/m2/05_hub_sensitivity.png": "1e2285ba9d26d6f7aded3b2c412ae508b4a93956a9df60140e832748c0419c82",
+    "reports/figures/m2/06_seasonal_capture.png": "53ec6e778cfa7e15e7e1983760efac95a3a2c9f9b105002ab31ac3f7d446c407",
+    "reports/m2_review.html": "8a0430523b736c62972ce0c01c25d504aeeef34abe567b25eb23caea79ac9f13",
+    "reports/M2_FINDINGS.md": "e94d52807cd51f215a5f8e21ed977d4d81a18ff9ae728c0fdbc11bf74a501eb5"
+  }
+}

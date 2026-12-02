@@ -1,0 +1,14 @@
+{
+  "experiment_id": "e2dd8c1bb043b1f1",
+  "outputs": {
+    "reports/M3_FINDINGS.md": "4f72dc9aa702b6f418435d972c204fd1c03a9afc7671f87d77a5c1341595a8d7",
+    "reports/m3_review.html": "5fc3301f8221db329104a7dbe0096e02a5ad0881426d1d44bac5e23f419294d8",
+    "reports/m3_data_context.csv": "0efb78dbb51add1b098d110ff2c3e56ce68b5661a3f5de7da1f6e138ef5661b9",
+    "reports/figures/m3/predictions.png": "f4ab6fb672a42d37534ac5e76adff7a18b336f35a88e07477718a393ad6199a0",
+    "reports/figures/m3/model_comparison.png": "187c16853aee6031eb5c85582732ce27c87f4bb127831cb911bd2f9e42cd8b8b",
+    "reports/figures/m3/monthly_errors.png": "2dbfbc15664f81eac734e5c9a0f1398fbf2da1722eaa45c4a93f692fbf6e3885",
+    "reports/figures/m3/regime_errors.png": "b4dc193773ae7e0f893a48af79db177211376e2c2e821009a692b7bbce473091",
+    "reports/figures/m3/forest_importance.png": "34416f833328aea0638ddb6ac1c9eec2cb8b803f4c34a5af969912b95920c8d1",
+    "reports/figures/m3/ridge_coefficients.png": "4d04eccf91d0046390cf41a90bc264de336b391f6cc9d8d64c80235e46a35ca0"
+  }
+}

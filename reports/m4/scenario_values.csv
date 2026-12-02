@@ -1,0 +1,10 @@
+price_assumption,capacity_mw_ac,net_capacity_factor,price_usd_mwh,annual_export_mwh,gross_energy_value_usd
+april_capture,100,0.20,-4.55,175200.00,-797160.0000
+june_capture,100,0.20,14.01,175200.00,2454552.0000
+june_flat,100,0.20,27.53,175200.00,4823256.0000
+april_capture,100,0.25,-4.55,219000.00,-996450.0000
+june_capture,100,0.25,14.01,219000.00,3068190.0000
+june_flat,100,0.25,27.53,219000.00,6029070.0000
+april_capture,100,0.30,-4.55,262800.00,-1195740.0000
+june_capture,100,0.30,14.01,262800.00,3681828.0000
+june_flat,100,0.30,27.53,262800.00,7234884.0000

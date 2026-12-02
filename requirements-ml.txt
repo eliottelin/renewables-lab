@@ -1,6 +1,12 @@
-# Install in Phase 1 Milestone 3 / dashboard development
--r requirements.txt
+# M3 original and extended model experiments, plus the read-only dashboard.
+-r requirements-dashboard.txt
 scikit-learn
 xgboost
-plotly
-streamlit
+numcodecs
+pyproj
+
+# Decode NOAA native HRRR when the Zarr feed falls behind.
+eccodes>=2.43,<3
+
+# Hourly battery dispatch optimizer.
+scipy>=1.10

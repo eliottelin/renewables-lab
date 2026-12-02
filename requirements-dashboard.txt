@@ -1,0 +1,4 @@
+# Read-only M2/M3 dashboard; model fitting additionally needs requirements-ml.txt.
+-r requirements.txt
+plotly
+streamlit

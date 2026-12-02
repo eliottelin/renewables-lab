@@ -1,13 +1,16 @@
 # Renewables Advisory Lab: Master Roadmap
 
-Updated: 2026-11-26
-Status: Environment and scope verified; initial Git snapshot in progress
-Current task: **P1-M0-T05** — Initialize Git and commit the clean scaffold
+Updated: 2026-12-02
+Status: Phase 1 checkpoint validated. Wind forecast and battery options are available for review.
+Current working scope: **P2-M1** — Representative solar investment case
+Current focus: Annual capture-price scenarios and project assumptions
 
 ## How to use this tracker
 - Update checkboxes only after the task's output has been tested or inspected.
 - Record concise evidence in `PROGRESS_LOG.md` including commit hash, findings and blockers.
-- Ask Codex to work on **one task ID at a time** and to stop before the next task.
+- Work on **one milestone at a time**. Task IDs are the detailed checklist within that milestone, not mandatory conversational stopping points. This workflow was explicitly requested by the student on 2026-11-26.
+- Codex handles routine coding, running scripts, checks, and documentation in batches. Pause for meaningful analytical decisions, unexpected findings, or the milestone review rather than after every command.
+- Keep explanations focused on concepts, assumptions, units, and interpretation. Prefer saved runnable Python files over repeated entry in the interactive prompt. Confirm validated checklist completion with the student in batches.
 - The final milestone of each phase is a decision gate; do not assume results in advance.
 - Initial scope: CAISO, SP15 day-ahead hub price, historical solar/wind output; solar ML first. BESS is an extension.
 - Price/value output is an illustrative market benchmark, **not** project-specific revenue or a causal market model.
@@ -22,52 +25,93 @@ Current task: **P1-M0-T05** — Initialize Git and commit the clean scaffold
 - [x] **P1-M0-T02** Create `.venv`, select it as VS Code interpreter, and install `requirements.txt`.
 - [x] **P1-M0-T03** Run `python scripts/check_environment.py`; verify each required package imports.
 - [x] **P1-M0-T04** Read README, PRD, AGENTS, and ROADMAP; confirm CAISO/SP15/day-ahead scope and the next-day forecast definition.
-- [ ] **P1-M0-T05** Initialize Git; commit the clean scaffold; create optional GitHub repository and push it (without raw data or secrets).
+- [x] **P1-M0-T05** Initialize Git; commit the clean scaffold; create optional GitHub repository and push it (without raw data or secrets).
 **Gate:** Environment runs, repo has its first commit, and you can explain what each folder is for.
 
 ### M1 — Market basics, data access and quality
-- [ ] **P1-M1-T01** Write a one-page glossary: ISO, LMP, hub vs node, day-ahead vs real-time, MW vs MWh, capture price, curtailment.
-- [ ] **P1-M1-T02** Inspect one fixed historical day of `CAISO().get_fuel_mix()` output; document schema and time intervals.
-- [ ] **P1-M1-T03** Inspect the same date of `CAISO().get_lmp_day_ahead_hourly()`; identify the appropriate SP15 hub location string and price column.
-- [ ] **P1-M1-T04** Verify definitions and compatibility of CAISO-wide fuel mix versus SP15 hub prices; document approximation and no double-counting of generation.
-- [ ] **P1-M1-T05** Download one full month with retries/rate-limit handling and preserve source metadata and raw files.
-- [ ] **P1-M1-T06** Convert 5-minute MW fuel-mix observations into correctly integrated hourly MWh; align time zones/daylight-saving boundaries with hourly prices.
-- [ ] **P1-M1-T07** Run validation checks: missing hours, duplicate timestamps, units, negative prices, zero generation, coverage, price outliers.
-- [ ] **P1-M1-T08** Expand to at least 12 months if source access and completeness permit; document absent periods; version dataset and write data dictionary.
+- [x] **P1-M1-T01** Write a one-page glossary: ISO, LMP, hub vs node, day-ahead vs real-time, MW vs MWh, capture price, curtailment.
+- [x] **P1-M1-T02** Inspect one fixed historical day of `CAISO().get_fuel_mix()` output; document schema and time intervals.
+- [x] **P1-M1-T03** Inspect the same date of `CAISO().get_lmp_day_ahead_hourly()`; identify the appropriate SP15 hub location string and price column.
+- [x] **P1-M1-T04** Verify definitions and compatibility of CAISO-wide fuel mix versus SP15 hub prices; document approximation and no double-counting of generation.
+- [x] **P1-M1-T05** Download one full month with retries/rate-limit handling and preserve source metadata and raw files.
+- [x] **P1-M1-T06** Convert 5-minute MW fuel-mix observations into correctly integrated hourly MWh; align time zones/daylight-saving boundaries with hourly prices.
+- [x] **P1-M1-T07** Run validation checks: missing hours, duplicate timestamps, units, negative prices, zero generation, coverage, price outliers.
+- [x] **P1-M1-T08** Expand to at least 12 months if source access and completeness permit; document absent periods; version dataset and write data dictionary.
+**Validation checkpoint:** T04–T08 are checked after the validated pipeline batch, the student's metric decision, and the instruction to complete remaining M1 work. June has 720 complete generation/price hours. Calendar 2025 has 8,760 price hours and 8,758 unambiguous complete fuel hours; both fall-back 01:00 hours remain unavailable. Export capture price is the headline with signed-net sensitivity; original signed generation and negative prices remain preserved. On 2026-11-30 all 28 tests passed, both offline data rebuilds reproduced their IDs/checksums, and the exploratory notebook executed all six code cells without errors.
+**Original PRD deliverables:** `notebooks/01_m1_data_review.ipynb`, `reports/m1_review.html`, four PNGs in `reports/figures/m1/`, and `docs/M1_DELIVERABLES.md` complete the exploratory notebook/initial-plot requirement. Its conditional 2023–2026 target is broader than the implemented 2025 sample, which meets the minimum one-year criterion. Original source vintages and historical fuel interval-boundary semantics remain explicitly documented limitations, not claimed verification results.
 **Gate:** Hourly aligned dataset and data-quality report, reproducible for >=1 year if available.
 
 ### M2 — Capture price analysis and dashboard
-- [ ] **P1-M2-T01** Derive and explain the generation-weighted capture-price equation with a toy hand-calculation.
-- [ ] **P1-M2-T02** Implement tested daily/monthly solar and wind capture-price functions (including zero-output guards).
-- [ ] **P1-M2-T03** Calculate arithmetic/time-weighted benchmark prices and capture discounts; choose a careful treatment of near-zero denominators.
-- [ ] **P1-M2-T04** Plot hourly/seasonal demand, prices, solar, wind, and technology-specific capture-price trends.
-- [ ] **P1-M2-T05** Explore negative-price periods, high-renewable-generation days, seasonality and sensitivity to benchmark hub choice.
-- [ ] **P1-M2-T06** Compare available aggregate market-value estimates with Berkeley Lab publications; explain differences in assumptions and sample.
-- [ ] **P1-M2-T07** Build a minimal Streamlit market overview and capture-value dashboard using cached validated data.
-- [ ] **P1-M2-T08** Write a one-page findings memo including at least three evidence-backed observations and limitations.
+- [x] **P1-M2-T01** Derive and explain the generation-weighted capture-price equation with a toy hand-calculation.
+- [x] **P1-M2-T02** Implement tested daily/monthly solar and wind capture-price functions (including zero-output guards).
+- [x] **P1-M2-T03** Calculate arithmetic/time-weighted benchmark prices and capture discounts; choose a careful treatment of near-zero denominators.
+- [x] **P1-M2-T04** Plot hourly/seasonal demand, prices, solar, wind, and technology-specific capture-price trends.
+- [x] **P1-M2-T05** Explore negative-price periods, high-renewable-generation days, seasonality and sensitivity to benchmark hub choice.
+- [x] **P1-M2-T06** Compare available aggregate market-value estimates with Berkeley Lab publications; explain differences in assumptions and sample.
+- [x] **P1-M2-T07** Build a minimal Streamlit market overview and capture-value dashboard using cached validated data.
+- [x] **P1-M2-T08** Write a one-page findings memo including at least three evidence-backed observations and limitations.
+**Delivery / validation:** Student requested full M2 completion after M1 and the metric decision. `docs/M2_DELIVERABLES.md` maps the cached-data dashboard, `reports/m2_review.html`, six figures, `reports/M2_FINDINGS.md`, reproducible tables/manifests, and source comparison. 44 tests passed, including dashboard filters/negative and incomplete periods; an actual localhost server health check passed. Offline rebuilds reproduced input and output hashes. All SP15/NP15/ZP26 price hours are present; fuel and load retain two unavailable fall-back hours. Percentage ratios require a benchmark above $1/MWh; negative prices remain in all value calculations. Completion records the validated implementation; it does not claim that the student has already reviewed new deliverables.
 **Gate:** Visualizations and capture calculations reconcile with basic independent checks.
 
 ### M3 — Solar ML forecasting experiment
-- [ ] **P1-M3-T01** Define exact forecast issuance time, next-day target, feature availability, data frequency, and benchmark; write leakage rules.
-- [ ] **P1-M3-T02** Create features available *before* issuance: calendar, lagged prices, lagged load/output, rolling statistics; audit every feature.
-- [ ] **P1-M3-T03** Create seasonal and naive lagged forecasting baselines; report MAE/RMSE by chronological period.
-- [ ] **P1-M3-T04** Fit ridge or ordinary linear regression; explain coefficients and regularization.
-- [ ] **P1-M3-T05** Fit random forest and compare with simpler baselines.
-- [ ] **P1-M3-T06** Optionally fit XGBoost if added complexity is justified; tune using only training/validation windows.
-- [ ] **P1-M3-T07** Use rolling-origin / expanding-window backtesting and untouched final test period; confirm no leakage.
-- [ ] **P1-M3-T08** Analyze model errors by season, high-output days, negative-price regimes, and distribution shifts.
-- [ ] **P1-M3-T09** Add predictions, benchmarks, evaluation results, and trustworthy feature interpretations to the dashboard.
-- [ ] **P1-M3-T10** Conclude whether ML improvement is material, repeatable, or absent; document uncertainty.
+- [x] **P1-M3-T01** Define exact forecast issuance time, next-day target, feature availability, data frequency, and benchmark; write leakage rules.
+- [x] **P1-M3-T02** Create features available *before* issuance: calendar, lagged prices, lagged load/output, rolling statistics; audit every feature.
+- [x] **P1-M3-T03** Create seasonal and naive lagged forecasting baselines; report MAE/RMSE by chronological period.
+- [x] **P1-M3-T04** Fit ridge or ordinary linear regression; explain coefficients and regularization.
+- [x] **P1-M3-T05** Fit random forest and compare with simpler baselines.
+- [x] **P1-M3-T06** Optionally fit XGBoost if added complexity is justified; tune using only training/validation windows.
+- [x] **P1-M3-T07** Use rolling-origin / expanding-window backtesting and untouched final test period; confirm no leakage.
+- [x] **P1-M3-T08** Analyze model errors by season, high-output days, negative-price regimes, and distribution shifts.
+- [x] **P1-M3-T09** Add predictions, benchmarks, evaluation results, and trustworthy feature interpretations to the dashboard.
+- [x] **P1-M3-T10** Conclude whether ML improvement is material, repeatable, or absent; document uncertainty.
+**Delivery / validation (2026-12-01):** Student explicitly requested full M3 completion. See `docs/M3_DELIVERABLES.md`, `reports/m3_review.html`, `reports/M3_FINDINGS.md`, and the dashboard's Forecast experiment tab. 2025 warm-up/validation selected ridge alpha 100, forest depth 6, the forest ML champion and trailing-seven baseline; immutable lock `d3960bcbc84cbd3e` preceded all new 2026 holdout acquisition. January–March 2026 has 2,159 complete hourly observations and 90 scored daily targets; validation scores 274 of 275 dates because of the known November 2 gap. Forest test MAE $9.93/MWh versus $10.62 baseline (6.5% reduction), but paired 95% interval [−2.83, 4.36] $/MWh crosses zero; reliable improvement is not established. Latest-value baseline scored $9.45 and forest lost March. All 57 tests passed; offline replay reproduced experiment `e2dd8c1bb043b1f1` and all nine output hashes. T02 includes constructed/audited lagged candidates, explicitly excluded from primary ML for missing publication vintages; calendar inputs only. T06 is completed as an optional-method decision: XGBoost deliberately deferred, not fitted. Archived training-label readiness remains an assumption, so the experiment is not certified point in time. Completion records the authorized, validated implementation, not a claim of student review. M4 remains untouched.
 **Gate:** Out-of-sample comparison against simple baselines, not just a good-looking prediction graph.
 
+### M3 extension — More history and additional forecasting methods
+Student authorized this extension on 2026-12-01 before M4; original M3's inspected January–March 2026 results become development data in this separate experiment. Preserve the original lock/results and use a fresh April–September 2026 final test. See `docs/M3_EXTENDED_PROTOCOL.md`.
+- [x] **P1-M3-T11** Research established price/solar forecasting methods and freeze the expanded information sets, search and fresh-test rules.
+- [x] **P1-M3-T12** Expand accessible history, preserve missingness/DST, and construct audited delayed-history features under an explicit archived-readiness assumption.
+- [x] **P1-M3-T13** Compare fixed baselines, calendar controls, penalized autoregression, forests, histogram boosting, XGBoost, SVR and a fixed ensemble; test history/input effects on matched development dates.
+- [x] **P1-M3-T14** Lock choices before fresh-test acquisition, evaluate common dates chronologically, and report uncertainty/regimes rather than searching until a model wins.
+- [x] **P1-M3-T15** Deliver the extended report/dashboard/model card, reproducibility evidence, actual findings and a realistic briefing example; stop before M4.
+
+- [x] **P1-M3-T16** Simplify dashboard navigation and explanations, include XGBoost on comparison charts, and add on-demand historical fitting with causal feature masking and saved-prediction parity checks. Preserve frozen experiment choices and scores.
+
+**Extended validation / delivery (2026-12-01):** Student requested the expanded M3 experiment before M4. Added October 2023–December 2024 history: 913 combined development dates / 906 usable targets, with seven missing dates preserved. Compared 31 fixed configurations plus one three-family ensemble on 454 observed development dates; ridge alpha 100 / 730-day window and a latest/weekly blend were selected before new test retrieval. Lock `fd8d6a4c2366bbc4` at 16:44:44 UTC precedes first new source retrieval at 16:45:02 UTC. Fresh April–September 2026: all 4,392 solar/price hours and 183 daily targets. Locked ridge MAE 9.123603 versus baseline 9.119578 $/MWh (−0.04% reduction), 13/15 development and 3/6 test monthly wins, paired 95% interval [−1.40, 1.41] $/MWh: criteria not met. XGBoost's locked family representative has the lowest observed test MAE 8.369203 (8.2% reduction), but its exploratory unadjusted interval [−0.67, 2.30] crosses zero and it was not the preselected overall winner. No replacement champion or reliable superiority claim. All 66 tests passed; full offline replay reproduced experiment `bfd93c246409ae6a` and all nine data-output hashes. Static report's 11 artifact hashes/six images verified; dashboard health HTTP 200 checked. Price QA reconciles total LMP with four components including separate GHG after May 2026; no target or frozen model changes. Original M3 remains intact. See `docs/M3_EXTENDED_DELIVERABLES.md`, `reports/m3_extended_review.html`, `reports/M3_EXTENDED_FINDINGS.md`, and the **Expanded ML study** dashboard tab. T11–T15 completion records the authorized validated implementation, not student review. Archived-readiness caveats remain; M4 pending.
+
+**Dashboard follow-up validation (2026-12-01):** User requested interactive ML visualization, XGBoost chart visibility and a simpler UI. Three main views now separate Forecast results, Try a model and Explore the market. XGBoost is plotted by default with selectable model lines and optional cumulative-error view; static prediction/monthly plots also include it. Replay fits frozen configurations only on button press, masks later actuals before feature construction, and verifies saved-prediction parity. It remains a historical learning exercise, not a live tomorrow service. Market-only filters/custom-date errors do not block forecast views. Details and methods are folded by default; metric help and `docs/DASHBOARD_GUIDE.md` explain interpretation. All 75 tests passed; actual desktop Chrome rendering/button fit verified. Both experiment IDs and all nine extended data-output hashes are unchanged; regenerated report hashes verified. Technical completion does not imply student review. M4 remains pending.
+
+### M3 follow-up — Requested forecasting improvements
+- [x] **P1-M3-T17** Fix the actual running-server error and reduce text/callouts; make XGBoost reliably visible.
+- [x] **P1-M3-T18** Add original, timestamp-audited weather forecasts without hindsight/reanalysis substitution.
+- [x] **P1-M3-T19** Predict hourly price and solar output, combine using forecast-only weights, and compare daily controls.
+- [x] **P1-M3-T20** Freeze choices before fresh October–November 2026 acquisition; evaluate common dates and report results/limits before M4.
+
+**Weather/hourly validation (2026-12-01):** Completed the explicitly requested T17–T20 batch; technical completion does not imply student review. Reproduced stale UI import on the existing server, repaired it and verified both XGBoost traces. Original NOAA HRRR source publication timestamps precede issuance. Locked daily Weather XGBoost before fresh October–November acquisition: 61 forecasts / 60 observed daily targets. MAE 8.541563 versus baseline 10.861906 $/MWh (21.4% point reduction), paired interval [−1.17, 5.80], wins one of two months; dependable superiority unproven. Hourly XGBoost MAE 10.015289; no-weather daily XGBoost 10.940661. All 87 tests passed; offline evaluation reproduced experiment `3fd9413ce0c8b945` and all eight output hashes. Five report artifacts and both prior studies verified unchanged. See `docs/M3_WEATHER_DELIVERABLES.md` and `docs/DASHBOARD_GUIDE.md`. Actual-input vintage and limited test-span caveats remain; M4 pending.
+
+- [x] **P1-M3-T21** Add an experimental tomorrow forecast checked on page load, timestamped input/forecast snapshots, explicit missing-weather fallback and a simple comparator. Validate date rollover, causal inputs and caching; preserve historical experiments.
+
+**Live follow-up validation:** 94 tests passed; prospective December 2 forecast generated December 1 at 16:25 Pacific, past-values XGBoost $16.99/MWh versus simple $15.89, using actual history through November 29. NOAA weather metadata returned HTTP 404; fallback is labeled and weather retried after 15 minutes on the next page load. This is an experimental live record with daily refits, not a new accuracy claim. Details: `docs/LIVE_FORECAST.md`. M4 remains pending.
+
+- [x] **P1-M3-T22** Expand available dates, make historical date/model/history controls update forecasts automatically, simplify views/archives, and add chronological training-size/error visualizations without changing saved experiments.
+
+**Flexible dates / training validation:** 101 tests passed. Market SP15 dates span validated cached October 2023–November 2026, with missing hours preserved; other hubs and demand retain narrower coverage. Historical forecasts use all eligible cached dates with a 120-target warmup and configurable six-month/one-year/two-year/all-history fits. Saved result dates update graph and MAE cards. Training experiment plots training versus later 28-day MAE with a common baseline/evaluation grid, training-only preprocessing, progress and prediction comparison. Optional archive controls remove older results from the default view. Existing-server browser verified historical fit and training curves. All three frozen studies/M4 reference preserved. These are exploratory refits, not new confirmation; see `docs/TRAINING_LAB.md`.
+
+- [x] **P1-M3-T23** Review guided forecast paths, explicit date submission, shared chronological training and evaluation, and the training-size chart. Student acknowledged the guided flow.
+- [x] **P1-M3-T24** Review clearer saved forecast periods and the native NOAA fallback for tomorrow’s weather forecasts. Validated and closed with the student’s M3 signoff.
+
+**Line controls follow-up:** All four updated forecast lines are selected by default; use **Lines on chart** or click legend labels to hide/show them. Double-click a legend label to isolate a line.
+
 ### M4 — Consulting synthesis and reproducibility
-- [ ] **P1-M4-T01** Select a developer-relevant decision (e.g., capture-value exposure) and state what this dataset can and cannot support.
-- [ ] **P1-M4-T02** Create transparent *illustrative* production/revenue sensitivity scenarios; distinguish wholesale value from project revenue.
-- [ ] **P1-M4-T03** Assemble five-slide presentation: question, evidence, model comparison, commercial implications, limits/next steps.
-- [ ] **P1-M4-T04** Add reproducibility commands, data dictionary, dependency lock, tests, charts, citation register and model card to the repository.
-- [ ] **P1-M4-T05** Rebuild from a clean environment (or document any access limits) and present a 5-minute demo.
-- [ ] **P1-M4-T06** Write a retrospective: what ML helped with, where it did not, and what you personally learned.
+- [x] **P1-M4-T01** Select a developer-relevant decision (e.g., capture-value exposure) and state what this dataset can and cannot support.
+- [x] **P1-M4-T02** Create transparent *illustrative* production/revenue sensitivity scenarios; distinguish wholesale value from project revenue.
+- [x] **P1-M4-T03** Assemble a concise presentation: question, evidence, model comparison, commercial implications, limits/next steps. Use `docs/references/mbb-slides.zip` as the student-provided slide reference; five slides is a starting guideline, not a hard limit. Add slides when they improve clarity.
+- [x] **P1-M4-T04** Add reproducibility commands, data dictionary, dependency lock, tests, charts, citation register and model card to the repository.
+- [x] **P1-M4-T05** Rebuild from a clean environment (or document any access limits) and present a 5-minute demo.
+- [x] **P1-M4-T06** Write a retrospective: what ML helped with, where it did not, and what you personally learned.
 **Gate:** Credible executive demo and reproducible project with a defensible negative result allowed.
+
+**M4 delivered:** [Seven-slide briefing and presenter notes](reports/m4/solar_briefing.pptx), [five-minute presenter brief](docs/M4_PRESENTER_BRIEF.md), and [reproduction and data guide](docs/M4_DELIVERABLES.md). The 100 MW scenario uses April and June SP15 prices to stress annual export value. At 25% net export capacity factor, June solar capture implies $3.07M versus $6.03M at the flat price, on the same 219,000 MWh. In the separate forecast test, weather XGBoost improved pooled MAE, with a confidence interval spanning zero and a loss in November. The clean environment reproduced the M2 and M3 experiment IDs and all 15 model/data output hashes. The cached dashboard demo and 110 tests passed. The student approved M4 before requesting the extensions.
 
 ### M5 — Optional extension: wind forecasting
 - [ ] **P1-M5-T01** Specify wind next-day capture-price target and test whether solar features/assumptions transfer.
@@ -76,6 +120,8 @@ Current task: **P1-M0-T05** — Initialize Git and commit the clean scaffold
 - [ ] **P1-M5-T04** Compare accuracy, seasonality and market-value drivers of solar versus wind.
 - [ ] **P1-M5-T05** Add a concise technology-comparison recommendation and limitations.
 **Gate:** Comparable wind results or a clear reason to postpone them.
+
+**Delivered for review:** Wind is available for tomorrow forecasts, historical comparisons and saved results. Over 60 common October–November 2026 dates, the matched past-values wind Ridge MAE was $7.38/MWh vs $9.55 for its simple benchmark. Wind XGBoost scored $8.98. The two-month test is retrospective. Seasonal capture, monthly errors and paired intervals are in [the wind and battery guide](docs/WIND_BESS_DELIVERABLES.md).
 
 ### M6 — Optional extension: BESS dispatch economics
 - [ ] **P1-M6-T01** Define battery parameters: MW, MWh, SOC, duration, efficiency, cycling and price benchmark.
@@ -86,10 +132,14 @@ Current task: **P1-M0-T05** — Initialize Git and commit the clean scaffold
 - [ ] **P1-M6-T06** Present when storage improves value and distinguish arbitrage from full project profitability.
 **Gate:** Transparent sensitivity analysis, no invented market revenues or claim of real-world optimality.
 
+**Delivered for review:** The battery dashboard and reproducible sensitivity report use the same power, energy, round-trip efficiency, cycling and wear limits across fixed, predicted-price and perfect-foresight schedules. Seven-day reference margins after assumed wear were $11,460, $13,923 and $14,427 respectively. Both extensions passed Streamlit checks and the full 117-test suite. M5 and M6 checklist marks await student review.
+
 ---
 
 ## PHASE 2: Renewable Project Economics & Scenario Modeling
 **Goal:** Link market insights to an auditable, project-level decision framework. This is a separate model from the Phase 1 hub-based price proxy.
+
+**Horizon decision:** Keep the next-day experiment as the operational benchmark. Use annual merchant capture prices over the operating life for valuation, combining Phase 1 historical anchors with explicit market scenarios or supplied forward curves. Compare the first operating year, the first decade and the full project life.
 
 ### M1 — Define representative investment case
 - [ ] **P2-M1-T01** Choose a hypothetical solar asset, optionally paired with storage; specify market, size, COD, and timeframe.
@@ -161,4 +211,4 @@ Current task: **P1-M0-T05** — Initialize Git and commit the clean scaffold
 ---
 
 ## Current next action
-**P1-M0-T05** — Initialize the local repository, verify that the virtual environment, datasets, and credentials are excluded, and commit the clean scaffold. Inspect the commit and confirm completion before checking off this task. GitHub hosting is optional.
+Define the first solar project case, document where each assumption comes from, and reconcile one year of energy, revenue and cost by hand.

@@ -1,0 +1,294 @@
+{
+  "range_start_inclusive": "2025-06-01",
+  "range_end_exclusive": "2025-07-01",
+  "expected_hours": 720,
+  "source_errors": [],
+  "complete_solar_hours": 720,
+  "complete_wind_hours": 720,
+  "missing_price_hours": 0,
+  "solar_negative_intervals": 2493,
+  "wind_negative_intervals": 0,
+  "solar_usable_hours": 720,
+  "wind_usable_hours": 720,
+  "solar_zero_output_hours": 171,
+  "wind_zero_output_hours": 0,
+  "negative_price_hours": 57,
+  "price_outlier_review_hours": 0,
+  "price_min": -18.52756,
+  "price_max": 68.12323,
+  "component_residual_max_abs": 1.0000000010279564e-05,
+  "fuel_days": [
+    {
+      "day": "2025-06-01",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-02",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-03",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-04",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-05",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-06",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-07",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-08",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-09",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-10",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-11",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-12",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-13",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-14",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-15",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-16",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-17",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-18",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-19",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-20",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-21",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-22",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-23",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-24",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-25",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-26",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-27",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-28",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-29",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    },
+    {
+      "day": "2025-06-30",
+      "source_rows": 288,
+      "retained_rows": 288,
+      "empty_or_missing_time_rows": 0,
+      "ambiguous_or_nonexistent_rows": 0,
+      "terminal_midnight_removed": false
+    }
+  ],
+  "monthly_coverage": [
+    {
+      "interval_start_local": "2025-06",
+      "expected_hours": 720,
+      "price_hours": 720,
+      "solar_complete_hours": 720,
+      "wind_complete_hours": 720,
+      "solar_usable_hours": 720,
+      "wind_usable_hours": 720
+    }
+  ],
+  "solar_observed_intervals": 8640,
+  "solar_negative_mwh_observed": -8936.416666666666,
+  "solar_positive_mwh_observed": 6629929.083333333,
+  "solar_negative_mw_min": -78.0,
+  "solar_negative_intervals_by_local_hour": {
+    "0": 277,
+    "1": 281,
+    "2": 288,
+    "3": 280,
+    "4": 288,
+    "5": 206,
+    "20": 126,
+    "21": 236,
+    "22": 249,
+    "23": 262
+  },
+  "wind_observed_intervals": 8640,
+  "wind_negative_mwh_observed": 0.0,
+  "wind_positive_mwh_observed": 2395893.8333333335,
+  "wind_negative_mw_min": null,
+  "wind_negative_intervals_by_local_hour": {}
+}

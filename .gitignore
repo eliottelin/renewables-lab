@@ -19,3 +19,12 @@ __pycache__/
 !/data/raw/.gitkeep
 /data/processed/*
 !/data/processed/.gitkeep
+/data/archives/
+
+# Machine-local tool links and supplied reference material
+/.agents/skills/developing-with-streamlit
+/.claude/skills/developing-with-streamlit
+/docs/references/mbb-slides.zip
+
+# Clean M4 reproduction environment
+.venv-m4/

@@ -1,0 +1,10 @@
+{
+  "experiment_id": "3fd9413ce0c8b945",
+  "outputs": {
+    "reports/M3_WEATHER_FINDINGS.md": "97278e7518565a2b9ed12abcd49b3682417f9dab3fbb73b9d61e2e9268ceb670",
+    "reports/m3_weather_review.html": "82590fd5f723b91d6da7843e4e66078defc7c32f9157d15c305d483aa0f9f933",
+    "reports/figures/m3_weather/forecasts.png": "904ccb373a3140a4a2758142df9884f3a78b5b0421ebe7d126ad1f9f5f1bff1a",
+    "reports/figures/m3_weather/errors.png": "cf96477194f1f776f9b06348a424aaac7360b2dd4efa5d22145c647959afca90",
+    "reports/figures/m3_weather/hourly_example.png": "8205d07d32d2cab4f049d28f48200f2cca6a0575c23add6a49f9b1486c16f109"
+  }
+}

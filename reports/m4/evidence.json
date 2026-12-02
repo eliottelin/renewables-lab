@@ -1,0 +1,158 @@
+{
+  "market_id": "1bcd9ff95bad93c3",
+  "target_dataset_id": "55cf574ee3a39af3",
+  "model_experiment_id": "3fd9413ce0c8b945",
+  "prices": {
+    "april_capture": "-4.55",
+    "june_capture": "14.01",
+    "june_flat": "27.53"
+  },
+  "day": "2026-11-30",
+  "day_flat": 36.278226249999996,
+  "day_capture": 22.770222369579795,
+  "hours": [
+    {
+      "hour_pt": 0,
+      "lmp_usd_per_mwh": 44.92005,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 1,
+      "lmp_usd_per_mwh": 42.55958,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 2,
+      "lmp_usd_per_mwh": 41.67605,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 3,
+      "lmp_usd_per_mwh": 40.96059,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 4,
+      "lmp_usd_per_mwh": 41.95982,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 5,
+      "lmp_usd_per_mwh": 42.01986,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 6,
+      "lmp_usd_per_mwh": 42.69835,
+      "solar_export_mwh": 152.83333333333331
+    },
+    {
+      "hour_pt": 7,
+      "lmp_usd_per_mwh": 30.14791,
+      "solar_export_mwh": 4772.416666666667
+    },
+    {
+      "hour_pt": 8,
+      "lmp_usd_per_mwh": 22.81064,
+      "solar_export_mwh": 12316.666666666666
+    },
+    {
+      "hour_pt": 9,
+      "lmp_usd_per_mwh": 21.16015,
+      "solar_export_mwh": 14288.083333333334
+    },
+    {
+      "hour_pt": 10,
+      "lmp_usd_per_mwh": 21.7,
+      "solar_export_mwh": 13932.833333333334
+    },
+    {
+      "hour_pt": 11,
+      "lmp_usd_per_mwh": 21.43018,
+      "solar_export_mwh": 11959.583333333334
+    },
+    {
+      "hour_pt": 12,
+      "lmp_usd_per_mwh": 21.66144,
+      "solar_export_mwh": 10613.916666666666
+    },
+    {
+      "hour_pt": 13,
+      "lmp_usd_per_mwh": 21.59995,
+      "solar_export_mwh": 7654.416666666667
+    },
+    {
+      "hour_pt": 14,
+      "lmp_usd_per_mwh": 25.0,
+      "solar_export_mwh": 4158.583333333333
+    },
+    {
+      "hour_pt": 15,
+      "lmp_usd_per_mwh": 36.23746,
+      "solar_export_mwh": 1755.3333333333333
+    },
+    {
+      "hour_pt": 16,
+      "lmp_usd_per_mwh": 42.33767,
+      "solar_export_mwh": 153.5
+    },
+    {
+      "hour_pt": 17,
+      "lmp_usd_per_mwh": 41.51654,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 18,
+      "lmp_usd_per_mwh": 41.93657,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 19,
+      "lmp_usd_per_mwh": 45.98903,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 20,
+      "lmp_usd_per_mwh": 44.92238,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 21,
+      "lmp_usd_per_mwh": 44.72636,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 22,
+      "lmp_usd_per_mwh": 46.19607,
+      "solar_export_mwh": 0.0
+    },
+    {
+      "hour_pt": 23,
+      "lmp_usd_per_mwh": 44.51078,
+      "solar_export_mwh": 0.0
+    }
+  ],
+  "mae": {
+    "simple": 10.861905856873497,
+    "past_xgb": 10.940660595876048,
+    "weather_xgb": 8.541562506591118,
+    "hourly_xgb": 10.015288721848384
+  },
+  "month_mae": {
+    "2026-10": {
+      "simple": 13.03386822922191,
+      "weather_xgb": 7.235708696942196
+    },
+    "2026-11": {
+      "simple": 8.54015297608726,
+      "weather_xgb": 9.937475199664105
+    }
+  },
+  "scored_days": 60,
+  "calendar_days": 61,
+  "mae_reduction_pct": 21.36221194380953,
+  "paired_ci": [
+    -1.1697943524420946,
+    5.797945362926901
+  ]
+}
