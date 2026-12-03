@@ -1,10 +1,10 @@
 # Progress Log
 
-**Last updated:** 2026-11-30
-**Current working scope:** P1-M2 deliverable completion and walkthrough
-**Phase:** 1 — Renewable Market Value & ML
-**Current milestone:** M2 — Capture price analysis and dashboard
-**Status:** M2 deliverables complete and validated; student interpretation/review next, no M3 transition
+**Last updated:** 2026-12-03
+**Current working scope:** P3-M1 workflow and evaluation design
+**Phase:** 3 — Agentic Renewables Advisory Workflow
+**Current milestone:** M1 — Workflow and evaluation design
+**Status:** Phase 2 core deliverables reviewed. Phase 3 is in brainstorming.
 
 ## Entries
 
@@ -266,6 +266,82 @@
 - Ran `LOKY_MAX_CPU_COUNT=1 .venv/bin/python -m pytest -q` with the full cache. All 117 tests passed with 80 dependency deprecation warnings.
 - A staged-files-only checkout reproduced the M4 PDF and both CSVs byte for byte with the locked environment. Its tests passed with 80 passed and 37 cache-dependent checks skipped. The README documents the briefing renderer dependencies.
 - Agreed project valuation needs one-year, ten-year and lifetime annual capture-price scenarios. Phase 1 retains the next-day target. See the Phase 2 roadmap.
+
+### 2026-12-02 — Phase 2 kickoff, P2-M1
+- The Phase 1 source, reports, README and archive guide are committed on local `main` as `a8070ff`. There is no GitHub remote configured.
+- Defined a hypothetical 100 MW AC solar project for 2030–2054 with dated cost and performance benchmarks in [the case register](docs/P2_SOLAR_CASE.md). The first deterministic cash flows compare merchant and partial-PPA exposure under three signed capture-price paths. The model accepts 25 distinct annual prices. This version values energy revenue before debt and taxes.
+- Ran `.venv/bin/python scripts/run_solar_valuation.py --annual-csv /private/tmp/renewables-solar-valuation.csv` and verified 150 annual rows, export allocation, the year-10 price plateau, and the year-15 contract expiry. In the base case, first-year sales are $4.59M merchant and $7.80M hybrid, with 229,424.4 MWh of exports in both cases.
+- Four valuation tests, type checking, and compileall passed. Full suite passed with 121 tests and 80 existing dependency deprecation warnings. Phase 2 starts with the assumptions and first-year reconciliation open for student review.
+
+### 2026-12-02 — Phase 1 closeout and P2-M2 finance model
+- The student confirmed Phase 1 wind and battery milestones. Checked off all M5 and M6 items using the prior Streamlit and 117-test validation. At the student's request, pushed Phase 1 checkpoint `a8070ff` to [GitHub](https://github.com/eliottelin/renewables-lab) and verified that remote `main` points to the same commit. The roadmap closeout and Phase 2 changes are in the working tree.
+- Extended the annual solar model with full PPA alongside partial PPA and merchant, level-payment term debt, simplified tax and depreciation, project and equity NPV/IRR/payback, and annual debt service coverage. The example uses 50% debt, 5% real interest and a 15-year loan. In the base case the 70% PPA raises project NPV by $27.88M, but minimum debt coverage is 0.48×.
+- Ran `.venv/bin/python scripts/run_solar_valuation.py --annual-csv /private/tmp/renewables-solar-financing.csv`. Verified nine 25-year cases, principal repayment to zero, contract expiry, and no DSCR after maturity. Eight focused tests include independent cash-flow, tax, interest, and repayment checks. Type checking, compilation and whitespace checks passed. The full suite passed with 125 tests and 80 existing dependency warnings.
+- Documented financing assumptions, interpretation, and the upcoming Project valuation view in the existing Streamlit app. Review [the financial case](docs/P2_SOLAR_CASE.md) before the P2-M3 sensitivities.
+
+### 2026-12-02 — Guided Phase 2 valuation in Streamlit
+- Added Project valuation to the existing dashboard. Choose a contract comparison or a price-by-cost stress test, review inputs in one form, and run explicitly. Advanced energy and financing controls are collapsed by default. The results show the main comparison first, then annual cash flow or debt coverage for one selected case. Assumptions, summary and schedules are downloadable.
+- Reused the same example inputs and valuation functions in Streamlit and the CLI. The CLI's 225-row export remained byte-identical. The default partial PPA matched project NPV of −$147.43M and minimum debt coverage of 0.48×. The default 20% higher installed cost reduces base-path project NPV by $38.40M. The downside price path reduces it by $8.88M at the entered cost.
+- The full suite passed with 128 tests and 80 existing dependency warnings. The new tests cover explicit submission, draft preservation, stress-grid output, signed prices and no-debt handling. Type checking, compile and whitespace checks passed. Verified both workflows in Chrome on the existing server at desktop and 390px mobile widths. The temporary Streamlit agent API run also retrieved all three CSVs and checked the 9, 9 and 225 row counts for a stress run.
+- Updated the [dashboard guide](docs/DASHBOARD_GUIDE.md) and [valuation walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit). P2-M4-T01 is ready for student review, with price and installed cost sensitivities available. Phase 2 work is local.
+
+### 2026-12-02 — Connect market capture price to project payback
+- Added a handoff from complete SP15 solar market windows to the custom year-one merchant price in Project valuation. The date range and hub are shown in results and stored in the assumptions CSV when the imported value is used. Year 10 remains separately editable.
+- Added a Payback view. It shows projected exported MWh, merchant and contracted sales, operating costs, and cumulative undiscounted project cash after installed cost. The chart uses the same cash flows as the project return metrics.
+- Verified the default June window ($14.01/MWh) and negative March window (−$5.35/MWh), exclusions for incomplete coverage and non-SP15 solar views, manual price overrides, and a case that pays back. The June merchant example produces $3,214,235.84 in year-one sales from 229,424.4 MWh and does not recover the $192M installed cost within 25 years under the stated assumptions.
+- The full suite passed with 131 tests and 80 existing dependency warnings. Three focused tests and type checking passed again after chart-label adjustments. The running app and exported source fields were verified on localhost. The CLI export still matched byte for byte. See [the walkthrough](docs/P2_SOLAR_CASE.md#connect-a-historical-capture-price-to-payback).
+
+### 2026-12-02 — Expose project-year price projections under Predict
+- Renamed Predict tomorrow to Predict and added Tomorrow and Project years horizons. Tomorrow keeps the existing solar and wind forecast workflow. Project years charts the selected long-run solar capture scenario, with editable operating dates and signed custom price anchors.
+- Added a direct handoff into Project valuation. The selected scenario and timing prefill the project assumptions. Payback now includes an annual table of capture prices, merchant MWh, merchant and contract sales, and cumulative project cash.
+- Verified exact year-by-year agreement between the projection and payback for both the base scenario and a custom path starting at −$5/MWh. Checked merchant revenue against price times MWh, the CSV through the localhost agent API, and both screens in Chrome on the existing dashboard. Full suite passed with 133 tests and 80 existing dependency warnings. Both focused tests passed again after chart polish, with type and whitespace checks clean.
+- Updated the [dashboard guide](docs/DASHBOARD_GUIDE.md) and [valuation walkthrough](docs/P2_SOLAR_CASE.md#use-a-full-annual-price-projection).
+
+### 2026-12-02 — Separate next-year ML from project-year forecasts
+- Added **Predict next year** for the next Pacific calendar year's monthly SP15 solar capture prices. Compares fixed seasonal/trend Ridge with a same-month seasonal median. Uses available historical periods with at least 99% matched hourly coverage. Model fits use only data before each issue month. December 2 run used 37 eligible months and forecasts 2027 at $16.40/MWh for Ridge and $14.45 for the baseline. Two overlapping backtest windows provided 24 observations of forecast error, with MAE $5.43 and $6.03 respectively. The short archive makes this preliminary.
+- Added **Forecast project years** with three Cambium 2024 scenarios for the CAISO region, plus the illustrative price option. Saved 36 public hourly series in the local raw cache and built a checksummed 18-row scenario table. Weighted modeled marginal energy costs by modeled utility solar MWh, converted to real 2025 dollars, interpolated between solve years, and held the terminal 2050 price thereafter. Mid-case moves from $23.91/MWh in 2030 to $14.12 in 2050. Offline rebuild verified the cached inputs and reproduced the table.
+- Verified next-year annual price handoff into the first operating year and year-by-year Cambium parity with valuation and Payback. Local Streamlit agent API also checked the cash-flow CSV. Chrome exercised the new routes on the existing dashboard. The full suite passed with 138 tests and 80 existing warnings, and both focused integration tests passed after chart changes. Type checking, compile and whitespace checks passed. See the [forecast and valuation guide](docs/P2_SOLAR_CASE.md#predict-next-year).
+
+### 2026-12-02 — Add a scenario-conditioned long-run ML forecast
+- Added **Forecast project years → Long-run ML**. Fit a fixed Ridge model to 14 annual 2012–2025 CAISO solar energy-value observations from the Berkeley Lab workbook. Converted reported energy value to an approximate delivered-MWh basis. Use annual utility PV as a share of load as the predictor and apply the fitted curve to each Cambium scenario's projected share through 2050. The app flags extrapolation beyond the historical share range of 0.3%–21.0%.
+- Added 18 public Cambium busbar-load inputs alongside the existing 36 hourly files. The original capture-price values are unchanged. Both data preparations ran offline and verified the checksummed annual inputs. Mid-case Ridge is $22.95/MWh in 2030 and $21.06 in 2050 versus direct Cambium at $23.91 and $14.12. The same fitted annual prices carry into the Payback table and cash-flow CSV.
+- Rolling backtests use only prior annual information and a past-growth projection for solar share. Ridge versus last-price MAE was $10.81 vs $11.87 for 7 one-year cases, $13.23 vs $17.84 for 5 three-year cases, and $10.22 vs $11.55 for 3 five-year cases. The small retrospective sample and longer-run extrapolation limit confidence.
+- Fixed a stale import on the existing Streamlit server by refreshing the affected Phase 2 dependencies and retaining older in-session scenarios. Verified both forecast lines and the Payback handoff in Chrome on the existing instance. The agent API checked forecast values, diagnostics and cash-flow export. The full suite passed with 142 tests and 80 existing dependency warnings. Type checking, compile and whitespace checks passed. See [the model and interpretation](docs/P2_SOLAR_CASE.md#run-long-run-ml).
+
+### 2026-12-02 — Compare long-run models, monthly prices, and payback thresholds
+- Added XGBoost alongside Ridge and the Cambium benchmark in Forecast project years. On the same 7, 5 and 3 chronological cases, XGBoost MAE was $12.72, $14.67 and $15.20/MWh at leads of 1, 3 and 5 years. Ridge scored $10.81, $13.23 and $10.22/MWh. The Mid-case XGBoost price is $22.49/MWh in both 2030 and 2050.
+- Built and checksummed 216 monthly Cambium profiles from the existing hourly cache. The offline replay reproduced all four scenario table and manifest files byte for byte. Each source year's monthly totals reproduced its annual price, and each displayed path retains its own annual solar-weighted price. Verified the 300-month default display, CSV control, and exact selected-model annual handoff into payback.
+- Added case-specific payback thresholds for installed cost, flat merchant price, or a fixed PPA price at the entered term and share. With Mid-case Ridge and the default partial PPA, $900/kW AC yields 23.3-year simple project payback and −$42.49M project NPV.
+- Fixed the cached finance import in the live dashboard and verified the rendered monthly chart and XGBoost-to-Payback flow in Chrome at desktop and mobile widths. The localhost Streamlit agent API, type checking, compilation and whitespace checks passed. The full suite passed with 145 tests and 80 existing warnings. See [the walkthrough](docs/P2_SOLAR_CASE.md#run-long-run-ml).
+
+### 2026-12-02 — P2-M1–M4 guided investment case and committee briefing
+- Built the end-to-end Streamlit workflow from case setup and source-backed inputs to annual project/equity cash flow, ranked risk effects, optional storage, and a decision with exportable evidence. Existing quick contract comparisons and forecast price handoffs are available. Verified the Cambium handoff uses the same displayed annual prices and realigns the delay stress.
+- The 100 MW base solar case with 70% PPA coverage yields project NPV of −$147.43M, equity NPV of −$127.04M and 0.48× minimum debt coverage. The five-way downside is −$212.12M project NPV. A 20% PV installed-cost increase reduces NPV by $38.40M. The model returns Defer under the entered rules.
+- The example 20 MW / 80 MWh battery shifts merchant solar only. Its 17,206.83 MWh charged, 14,625.81 MWh discharged and foregone sales reconcile to $0.41M additional year-one operating cash. Including $20M upfront lowers project NPV by $16.70M. Grid delivery deducts losses and the battery comparison discloses annual scheduling assumptions.
+- Added the [API and validation guide](docs/P2_INVESTMENT_API.md), [editable committee slides](reports/phase2/investment_briefing.pptx), [PDF](reports/phase2/investment_briefing.pdf), and [presenter brief](docs/P2_PRESENTER_BRIEF.md). The seven-slide PDF rebuilt byte for byte, its source links and PowerPoint notes were checked, and a replay of the Phase 1 briefing matched the earlier PDF.
+- Full suite passed with 149 tests and 80 existing dependency warnings. Focused tests exercised case editing, storage balances, the three decision outcomes, price handoff, and the annual cash-flow and JSON exports. Verified the live dashboard in Chrome at desktop and mobile widths and checked all four downloads over the local agent API. Type checking, compile and whitespace checks passed. Phase 2 is ready for student review.
+
+### 2026-12-02 — Phase 2 review and Phase 3 brainstorming
+- The student accepted the delivered Phase 2 scope and moved to Phase 3 brainstorming. Checked the core M1–M4 items using the verified end-to-end dashboard, export, 149-test suite, and slide build above. The investment model uses annual cash flows and deterministic sensitivities.
+- Phase 3 starts with a public-data workflow map and evaluation design. The Phase 2 API and case exports support a reproducible first benchmark.
+
+### 2026-12-03 — Advisory toolkit package design
+- Drafted the [advisory toolkit design](docs/P3_ADVISORY_TOOLKIT.md) around the student's proposed package of skills, role briefs, Python tools, references, and per-case records. The design includes standalone tasks, the full investment review, an extension skill, and a folder walkthrough for the final deck. The M1 baseline runs and scoring are pending.
+- Added the first [advisory workspace](advisory/README.md), with concise communication as the default and a skill for tightening existing drafts. Recorded the reviewed Ponytail, Paperclip, Archify, and Humanizer revisions and the roles they could play. The case lead and reviewer are written role briefs for the pilot.
+- Recomputed the November 30 SP15 brief from 24 hourly records and replayed the 100 MW partial-PPA screen with the existing Python API. [Reference results](reports/advisory/pilot_reference.md) support the next M1 baseline comparisons. Independent manual and general-purpose LLM runs remain pending.
+- Verified the communication skill with the bundled skill validator, checked local links across the pilot, and ran nine investment and market scenario tests successfully.
+
+### 2026-12-03 — Compact the data cache and flesh out the advisory toolkit
+- Reduced `data/` from 7.6 GiB to 3.9 GiB. The duplicate historical HRRR surface cache contained 11,184 files across 699 issue dates, totaling 3,902,215,254 bytes. All matched the verified local Phase 1 archive. Tested selective recovery at both ends of the date range and ran the dashboard suite with the duplicates staged before removing those copies. The archive, processed histories, and recent inputs remain available. [Storage and recovery guide](docs/DATA_ARCHIVE.md)
+- Added the six-role chart, seven skills including MBB slides, and the public-data register. MBB slides draws on the supplied reference ZIP kept in `docs/references/`. [Advisory toolkit index](advisory/README.md)
+- Added the market and investment commands. The bundled and cached market briefs agreed on $22.77/MWh, an uncovered period returned an unavailable result, and the investment case and 25-year schedule round-tripped through the dashboard export format. Both commands use existing calculations.
+- Full suite passed with 152 tests and 80 existing warnings. Type checking, all seven skill validators, local links, and whitespace checks passed. The independent M1 baselines and automated agent handoffs remain for evaluation.
+
+### 2026-12-03 — Review the Phase 2 and advisory pilot release
+- The student approved the toolkit setup and requested a GitHub commit. Marked the public workflow map, market and finance skills, and callable tools complete. The M1 baselines and orchestration evaluation remain open.
+- Reran `LOKY_MAX_CPU_COUNT=1 .venv/bin/python -m pytest -q` against the compacted cache. All 152 tests passed with 80 existing NumPy deprecation warnings. The slide skill validator passed using the bundled editable committee deck as the reference available in a clean checkout.
+- Confirmed Git ignores the local data archive, its checksum, and the original reference ZIP. The archive remains available for exact historical replay. [Archive guide](docs/DATA_ARCHIVE.md)
+- Exported the staged files to a temporary directory with no working data cache. Both bundled advisory commands ran successfully, and all 15 focused advisory, investment, and Streamlit valuation tests passed. Git treats the generated PDF briefs as binary to preserve their bytes across checkouts.
 
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID

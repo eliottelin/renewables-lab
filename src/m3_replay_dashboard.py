@@ -133,7 +133,11 @@ def render_live(root):
 
 def render(root):
     from src.dashboard_runtime import ui_module
-    ui_module('src.training_lab_dashboard').render(root)
+    guided = ui_module('src.training_lab_dashboard')
+    guided.render(root)
+    if (st.session_state.get('forecast_path') == guided.PREDICT
+            and st.session_state.get('forecast_horizon') in (guided.NEXT_YEAR, guided.PROJECT_YEARS)):
+        return
     if st.session_state.get('guided_technology') == 'Wind':
         return
     with st.expander('Saved experiment replay'):

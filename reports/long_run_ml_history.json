@@ -1,0 +1,10 @@
+{
+  "source": "https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Datafile.xlsx",
+  "region": "CAISO",
+  "sheets": [
+    "Market Value (PV only)",
+    "PV Capacity&Generation by BA"
+  ],
+  "input_sha256": "d3eccb46ec10c9b71cb77314908ad6ac11ebf83d5eac976492801029903ab341",
+  "output_sha256": "b18aeb7907a6f95b36451a9447e85202ea1836c9679b6a020b4c4e4bdc4dd070"
+}

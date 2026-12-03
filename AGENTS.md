@@ -26,6 +26,7 @@ This is a learning-first renewable energy market-value and ML project for a stud
 - Avoid claims of accurate investment advice.
 
 ## File practices
+- For Phase 3 advisory cases, read [the advisory workspace instructions](advisory/AGENTS.md).
 - Raw source data in `data/raw/` and processed datasets in `data/processed/`; not committed by default.
 - Tested reusable functions in `src/`, exploratory notebooks in `notebooks/`, tests in `tests/`.
 - Generated reports in `reports/`, source/method docs in `docs/`.

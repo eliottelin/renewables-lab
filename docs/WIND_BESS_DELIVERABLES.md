@@ -2,7 +2,7 @@
 
 | Dashboard view | What to try |
 |---|---|
-| **Try a model → Wind** | Choose **Predict tomorrow** or **Compare forecasts**. Select XGBoost, Ridge or random forest with past values, and set the training window. |
+| **Try a model** | Choose **Predict → Tomorrow** or **Compare forecasts**, then choose **Wind**. Select XGBoost, Ridge or random forest with past values, and set the training window. |
 | **Forecast results → Wind** | Compare the wind forecasts with the matched solar controls and a simple forecast. Toggle lines and download dated predictions. |
 | **Explore the market → Wind** | Inspect generation and historical capture values with the existing hub and date filters. |
 | **Battery scenarios** | Choose dates, MW, stored duration and efficiency. Expand **Cycling, wear and price spreads** for sensitivities. Press **Run battery scenario**, then choose a day and schedule to inspect. |

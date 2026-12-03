@@ -53,7 +53,8 @@ def test_tomorrow_forecast_waits_for_run_and_uses_chosen_settings(monkeypatch):
         })
     monkeypatch.setattr(lab, 'predict_tomorrow', predict)
     app = dashboard('Try a model')
-    forecast_path(app, 'Predict tomorrow', 'guided_tomorrow')
+    forecast_path(app, 'Predict', 'guided_tomorrow')
+    assert app.session_state['forecast_horizon'] == 'Tomorrow'
     assert not app.date_input
     app.slider[0].set_value(500).run()
     assert not calls
@@ -70,6 +71,59 @@ def test_default_june_capture_and_negative_price_policy():
     assert metric(app,'Generation/price hours')=='720/720'
 
 
+def test_next_year_forecast_run_and_valuation_handoff():
+    app = dashboard('Try a model')
+    app.session_state['forecast_path'] = 'Predict'
+    app.session_state['forecast_horizon'] = 'Predict next year'
+    app.run()
+    assert not app.dataframe
+    app.button(key='next_year_run').click().run()
+    assert not app.exception and not app.warning
+    summary = app.dataframe[0].value
+    assert summary['Method'].tolist() == ['Ridge ML', 'Seasonal baseline']
+    assert len(app.dataframe[1].value) == 12
+    selected = round(summary['Annual capture ($/MWh)'].iloc[0], 2)
+    year = int(app.dataframe[1].value['Month'].iloc[0][:4])
+    app.button(key='next_year_open_valuation').click().run()
+    assert app.session_state['dashboard_view'] == 'Project valuation'
+    assert app.number_input(key='valuation_first_price').value == selected
+    assert app.number_input(key='valuation_first_year').value == year
+    app.button(key='valuation_run').click().run()
+    assert not app.exception
+    assert any('Ridge ML + custom path' in item.value for item in app.caption)
+
+
+@pytest.mark.parametrize(
+    ('period', 'price', 'source_date'),
+    [('June 2025', 14.01, 'Jun 01, 2025'), ('March 2025', -5.35, 'Mar 01, 2025')],
+)
+def test_solar_market_price_carries_into_payback(period, price, source_date):
+    app = dashboard()
+    app.sidebar.selectbox(key='date_preset').select(period).run()
+    app.button(key='use_market_capture_in_valuation').click().run()
+    assert not app.exception
+    assert app.number_input(key='valuation_first_price').value == price
+    assert app.number_input(key='valuation_tenth_price').value == 18.0
+    assert any(source_date in item.value for item in app.caption)
+    app.button(key='valuation_run').click().run()
+    assert not app.exception
+    assert any('Year 1 source · SP15 solar capture' in item.value for item in app.caption)
+    app.session_state['valuation_detail_1'] = 'Merchant'
+    app.session_state['valuation_chart_1'] = 'Payback'
+    app.run()
+    assert not app.exception
+    sales = app.dataframe[1].value.iloc[0]
+    assert sales['Energy (MWh)'] == pytest.approx(229_424.4)
+    assert sales['Price ($/MWh)'] == price
+    assert sales['Sales ($)'] == pytest.approx(price * 229_424.4)
+    assert any('Project does not pay back within 25 years.' in item.value for item in app.caption)
+
+    app.button(key='valuation_edit').click().run()
+    app.number_input(key='valuation_first_price').set_value(19.0)
+    app.button(key='valuation_run').click().run()
+    assert not any('Year 1 source · SP15 solar capture' in item.value for item in app.caption)
+
+
 def test_technology_and_hub_filters_change_results():
     app=dashboard()
     app.sidebar.selectbox[0].select('wind')
@@ -79,6 +133,7 @@ def test_technology_and_hub_filters_change_results():
     assert app.sidebar.selectbox[1].value=='NP15'
     assert metric(app,'Export capture price ($/MWh)')!='14.01'
     assert metric(app,'Generation/price hours')=='720/720'
+    assert not any(button.key == 'use_market_capture_in_valuation' for button in app.button)
 
 
 def test_incomplete_november_and_monthly_control_are_explicit():
@@ -90,6 +145,7 @@ def test_incomplete_november_and_monthly_control_are_explicit():
     assert metric(app,'Export capture price ($/MWh)')=='Unavailable'
     assert metric(app,'Generation/price hours')=='719/721'
     assert any('unavailable' in warning.value.lower() for warning in app.warning)
+    assert not any(button.key == 'use_market_capture_in_valuation' for button in app.button)
 
 
 def test_negative_march_capture_is_not_zeroed():
@@ -167,7 +223,9 @@ def test_expanded_forecasts_have_own_test_period_and_preserve_market_filters():
 
 def test_friendly_navigation_keeps_xgboost_on_chart_with_optional_extra_models():
     app=dashboard('Forecast results');next(item for item in app.checkbox if item.key=='load_archived_results').check().run()
-    assert [tab.label for tab in app.tabs[:3]]==['Try a model','Forecast results','Explore the market']
+    assert [tab.label for tab in app.tabs]==[
+        'Try a model', 'Project valuation', 'Forecast results', 'Explore the market', 'Battery scenarios',
+    ]
     choices=next(item for item in app.multiselect if item.label=='Additional models')
     assert choices.value==[]
     choices.set_value(['Ridge (preselected)']).run()

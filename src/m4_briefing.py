@@ -28,16 +28,18 @@ BERKELEY = 'https://emp.lbl.gov/utility-scale-solar'
 
 
 class Briefing:
-    def __init__(self, output: Path):
+    def __init__(self, output: Path, *, stem='solar_briefing',
+                 title='Solar’s wholesale price exposure', subject='Renewables Advisory Lab | Phase 1'):
         self.presentation = Presentation()
         self.presentation.slide_width = Pt(WIDTH)
         self.presentation.slide_height = Pt(HEIGHT)
-        self.presentation.core_properties.title = 'Solar’s wholesale price exposure'
-        self.presentation.core_properties.subject = 'Renewables Advisory Lab | Phase 1'
+        self.presentation.core_properties.title = title
+        self.presentation.core_properties.subject = subject
         self.presentation.core_properties.author = 'Renewables Advisory Lab'
-        self.pdf = Canvas(str(output / 'solar_briefing.pdf'), pagesize=(WIDTH, HEIGHT), invariant=True)
-        self.pdf.setTitle('Solar’s wholesale price exposure')
+        self.pdf = Canvas(str(output / f'{stem}.pdf'), pagesize=(WIDTH, HEIGHT), invariant=True)
+        self.pdf.setTitle(title)
         self.output = output
+        self.stem = stem
 
     @staticmethod
     def rgb(color):
@@ -119,7 +121,7 @@ class Briefing:
         self.pdf.showPage()
 
     def save(self):
-        self.presentation.save(self.output / 'solar_briefing.pptx')
+        self.presentation.save(self.output / f'{self.stem}.pptx')
         self.pdf.save()
 
 

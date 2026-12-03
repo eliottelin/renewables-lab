@@ -1,0 +1,81 @@
+{
+  "source": "https://scenarioviewer.nlr.gov/?project=5c7bef16-7e38-4094-92ce-8b03dfa93380",
+  "release": "Cambium 2024",
+  "region": "CAISO, GEA Regions 2023",
+  "data_prepared_at_utc": "2026-12-02T23:25:56.516438+00:00",
+  "metrics": {
+    "energy_cost": [
+      "Cost: End Use Energy [$/MWh]",
+      "ALL"
+    ],
+    "utility_pv": [
+      "Generation [MWh]",
+      "Utility-scale PV"
+    ],
+    "busbar_load": [
+      "Load: Busbar [MWh]",
+      "ALL"
+    ]
+  },
+  "cpi_u_annual_average": {
+    "2023": 304.702,
+    "2025": 321.943
+  },
+  "input_sha256": {
+    "data/raw/external/cambium_2024/mid_case/2025_energy_cost.json": "67264ad07824854f8cdab7fbd469159df635245e980242ce4b89d8737d4cca99",
+    "data/raw/external/cambium_2024/mid_case/2025_utility_pv.json": "f1b4d921711e27fae8e102ec2b0f1b49fd105cb7a414fc47e06e54996fb42bdb",
+    "data/raw/external/cambium_2024/mid_case/2025_busbar_load.json": "92681f6744a5bd1d0b409c77fd532b0924766b609f2ca64a0d1ed88f2683b82c",
+    "data/raw/external/cambium_2024/mid_case/2030_energy_cost.json": "5139506a827da7bf0242c49ad3a813efb65a87c8daff0b2e9f795e429763f24e",
+    "data/raw/external/cambium_2024/mid_case/2030_utility_pv.json": "f95fc0a33b3f0717afd9f83fa80cec12661f252806bae4dd541e33ef4fffe0ad",
+    "data/raw/external/cambium_2024/mid_case/2030_busbar_load.json": "cf6f6eb4589fba4205d2f512659929df9bbb59049f8d80f5f95267c6deaa1db8",
+    "data/raw/external/cambium_2024/mid_case/2035_energy_cost.json": "dcee25781cc56ae30cd6be02d836289ea39cf64f01e5edfb1885c4fbeb4e0108",
+    "data/raw/external/cambium_2024/mid_case/2035_utility_pv.json": "c93681852a3c1163d7237e7d46a0df7a67a5543741de3328edd3bea875a1a7dc",
+    "data/raw/external/cambium_2024/mid_case/2035_busbar_load.json": "68c3e08b1fdd80a551609800b8d99d850d8e45dd796b7d8ade19f65ab8f5a9c5",
+    "data/raw/external/cambium_2024/mid_case/2040_energy_cost.json": "f2602ee05964c95a947bd1450ae5681ccd1d69b9fd0e3f8f98421521598662d5",
+    "data/raw/external/cambium_2024/mid_case/2040_utility_pv.json": "1d6968e45af03430d9bf996db75dd53ee98dfd2032ac1a8d0ac55c5bfb17c012",
+    "data/raw/external/cambium_2024/mid_case/2040_busbar_load.json": "97bbae6d7fcca34505341c853596fe593dcf55260b2c078ca0c1b8df379112a9",
+    "data/raw/external/cambium_2024/mid_case/2045_energy_cost.json": "07d3bff52f33e217da46d2cb56ea9bfd160c11e0bceec5e741fa844fe50e3218",
+    "data/raw/external/cambium_2024/mid_case/2045_utility_pv.json": "ac7a7216dfb78f10e63c3ef373138e9dc56a75d8907fb2e038051d4abdbfd1f5",
+    "data/raw/external/cambium_2024/mid_case/2045_busbar_load.json": "b2f030ee4081ff94b0698fe751ec6e848c9d4f31a5b90e42f9076aa85a4eebf4",
+    "data/raw/external/cambium_2024/mid_case/2050_energy_cost.json": "7ecb65cfd798e0a07dd9cfd9f5577f28e731a9149fc59dbd61c1836fd413b45a",
+    "data/raw/external/cambium_2024/mid_case/2050_utility_pv.json": "8841041dc64b19ef8ceaa0ee6a6253547c823fc5dbb992f3669459347cdd9c63",
+    "data/raw/external/cambium_2024/mid_case/2050_busbar_load.json": "be2d0e289e6d832a4e62ad37388f988d048e405e744289c0d447b66f1e4212de",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2025_energy_cost.json": "2e204d39247e179a5815412f9f986e3b36e3f713ee4c6ac78b68af3598efd284",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2025_utility_pv.json": "16c1164a6ca83e17baabc2afdfcd09cc6cf68803ab4dbebb1ce54a1b65416744",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2025_busbar_load.json": "be5a651a9249e82353779a9da9fd581d17c59c4e5db9b588fd0486ee5144998b",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2030_energy_cost.json": "99ac78549851651f34067b9e3df994e6722dd704e7b4b59397d22ea7f26a49ab",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2030_utility_pv.json": "c459b040140849560db1e19d4c0f12683b5f82fda225e9dd989d269c0c7388e6",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2030_busbar_load.json": "9d9c14250738923c1dc8825b6b302b58de3f726c0ffdc540169c7dcae031c6d9",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2035_energy_cost.json": "2968ff392ea84a7a28c5c9e7cf60b814163f1f14e701435720efcc67fca0ad15",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2035_utility_pv.json": "6d3c14ae2e8ec603ca62cb21afab42e414eb0880549083ec45b985821ea76932",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2035_busbar_load.json": "3e09247ce60ab4c79ffd15e796d8cc8372da5b678fca3afde4d19334999f44db",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2040_energy_cost.json": "d67f79a5aa1d75163bb980bc075b9749579f7879a7146f983fde9cf23b9d0e2b",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2040_utility_pv.json": "e294c8c9bf131d0b88d9bf5afd4a9f92debb2637ca62f36bdda7bfe4ffef3eb5",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2040_busbar_load.json": "9e34c65443c9866c97cac11ef94e5d9bbe8a9713acba6010f8a69c69e8debc88",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2045_energy_cost.json": "8ac65731134828d4de1e32c2e103839ccbc88e64e901cb8496502ad595e292af",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2045_utility_pv.json": "305b4a4cae4a73454f09e998afa984129cb784450fc688598c1dd71980026a97",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2045_busbar_load.json": "be2394f44bb3a20041c5b376422d554262db1e99e6949b9d2151b4f5d3561af5",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2050_energy_cost.json": "cabc066cce5467f2d502d9df89dacdcb78733ca4d3dd327e84304fed56b23b58",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2050_utility_pv.json": "dd7c9b67e5929065a37ac09a99c85bcca1001a53b14158d0000d4f4edfa51b33",
+    "data/raw/external/cambium_2024/low_renewable_energy_cost/2050_busbar_load.json": "8bb64d35380d4aa947c182e98bad5fd14beccf648d22df8a6ad3cc067e7c786f",
+    "data/raw/external/cambium_2024/high_demand_growth/2025_energy_cost.json": "44225b172595695e98febc91884e71126c24db576b205ded9b03065162098c0e",
+    "data/raw/external/cambium_2024/high_demand_growth/2025_utility_pv.json": "3eee106284d21b31b025d65ea2628428e8d775245d22aa5481bb600660b13529",
+    "data/raw/external/cambium_2024/high_demand_growth/2025_busbar_load.json": "81a8f1d05e727d70eb7f1a5259d85b8cc9bc855c81979099f182aa9314d0a1fa",
+    "data/raw/external/cambium_2024/high_demand_growth/2030_energy_cost.json": "3524c133f8c9b8089de5a1ef96c8b0a66da941b46a32884f500d828291ec87f7",
+    "data/raw/external/cambium_2024/high_demand_growth/2030_utility_pv.json": "c8e1dc0954e090a04ce2c76c87c9fa2cbe990df076157b4587f67b43e09e782d",
+    "data/raw/external/cambium_2024/high_demand_growth/2030_busbar_load.json": "f81ac16e1bb6a93037215fb427422ba1c2028f33ba68c5fee8de2fc0b2b5a192",
+    "data/raw/external/cambium_2024/high_demand_growth/2035_energy_cost.json": "4fb5731c80d1d5fab8af00fc46f763d25e8c1a0d363b71088f7d5eeddbbf2af8",
+    "data/raw/external/cambium_2024/high_demand_growth/2035_utility_pv.json": "44bb5998a0475e9aebd582508b99d184b999dcabc5aa592c9792932aefeec775",
+    "data/raw/external/cambium_2024/high_demand_growth/2035_busbar_load.json": "d333391a218ee51404c03def0906a9dd4220b5111b6743f7ea6c5003a34311b6",
+    "data/raw/external/cambium_2024/high_demand_growth/2040_energy_cost.json": "e4042cb759ecc64bb5582954b6bbc995ea138244da9eb5cc8d8b478fb7ba4c01",
+    "data/raw/external/cambium_2024/high_demand_growth/2040_utility_pv.json": "782a5cd58c0370fa3115262674fb6cdc6c5616aaa744a31b8bccce82e66d99d6",
+    "data/raw/external/cambium_2024/high_demand_growth/2040_busbar_load.json": "54082d4378420ed7aed4b195d431419750eb024e104fa1c13dfac48cdf76b376",
+    "data/raw/external/cambium_2024/high_demand_growth/2045_energy_cost.json": "45ba5df020b4b486cdbee6702cbb90767f95c1040bf9afbb6ddc3f3e1589f47f",
+    "data/raw/external/cambium_2024/high_demand_growth/2045_utility_pv.json": "8778a5de97e3039dba6b05eae80249ed4ef15ac8dd64f9fe24d64ba7ca00cef5",
+    "data/raw/external/cambium_2024/high_demand_growth/2045_busbar_load.json": "5ceb0636f51b5a7ed362ccd372c8262152f72eb8e6ea04d33bc982fdb3b740de",
+    "data/raw/external/cambium_2024/high_demand_growth/2050_energy_cost.json": "a13bebae66604c253bc790a69949c565fcc6f6d69cf8666c387d9f0f59237ff6",
+    "data/raw/external/cambium_2024/high_demand_growth/2050_utility_pv.json": "73bea7129435c1fa37c9e6d6e024d71d6b31aa71e7ee11d73a7e3a011660f67c",
+    "data/raw/external/cambium_2024/high_demand_growth/2050_busbar_load.json": "3ad1b8e00ea303b2010bcfeb23ca992824f71d36591e41fe07a3286b8bfc8237"
+  },
+  "output_sha256": "d972d2aed3b4158be98f02998a341aa6fde04d5ac4b510d16ce26debfa1366e8"
+}

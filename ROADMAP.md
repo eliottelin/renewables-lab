@@ -1,9 +1,9 @@
 # Renewables Advisory Lab: Master Roadmap
 
-Updated: 2026-12-02
-Status: Phase 1 checkpoint validated. Wind forecast and battery options are available for review.
-Current working scope: **P2-M1** — Representative solar investment case
-Current focus: Annual capture-price scenarios and project assumptions
+Updated: 2026-12-03
+Status: Phase 1 checkpoint is on GitHub. The Phase 2 investment workflow and briefing have been validated and reviewed.
+Current working scope: **P3-M1–M2** — Workflow evaluation and advisory toolkit
+Current focus: Design the advisory workflow and benchmark how much it improves a public-data solar investment screen.
 
 ## How to use this tracker
 - Update checkboxes only after the task's output has been tested or inspected.
@@ -114,25 +114,25 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 **M4 delivered:** [Seven-slide briefing and presenter notes](reports/m4/solar_briefing.pptx), [five-minute presenter brief](docs/M4_PRESENTER_BRIEF.md), and [reproduction and data guide](docs/M4_DELIVERABLES.md). The 100 MW scenario uses April and June SP15 prices to stress annual export value. At 25% net export capacity factor, June solar capture implies $3.07M versus $6.03M at the flat price, on the same 219,000 MWh. In the separate forecast test, weather XGBoost improved pooled MAE, with a confidence interval spanning zero and a loss in November. The clean environment reproduced the M2 and M3 experiment IDs and all 15 model/data output hashes. The cached dashboard demo and 110 tests passed. The student approved M4 before requesting the extensions.
 
 ### M5 — Optional extension: wind forecasting
-- [ ] **P1-M5-T01** Specify wind next-day capture-price target and test whether solar features/assumptions transfer.
-- [ ] **P1-M5-T02** Build wind-specific lagged/forecast features and simple baselines.
-- [ ] **P1-M5-T03** Train/evaluate models with identical chronological safeguards.
-- [ ] **P1-M5-T04** Compare accuracy, seasonality and market-value drivers of solar versus wind.
-- [ ] **P1-M5-T05** Add a concise technology-comparison recommendation and limitations.
+- [x] **P1-M5-T01** Specify wind next-day capture-price target and test whether solar features/assumptions transfer.
+- [x] **P1-M5-T02** Build wind-specific lagged/forecast features and simple baselines.
+- [x] **P1-M5-T03** Train/evaluate models with identical chronological safeguards.
+- [x] **P1-M5-T04** Compare accuracy, seasonality and market-value drivers of solar versus wind.
+- [x] **P1-M5-T05** Add a concise technology-comparison recommendation and limitations.
 **Gate:** Comparable wind results or a clear reason to postpone them.
 
-**Delivered for review:** Wind is available for tomorrow forecasts, historical comparisons and saved results. Over 60 common October–November 2026 dates, the matched past-values wind Ridge MAE was $7.38/MWh vs $9.55 for its simple benchmark. Wind XGBoost scored $8.98. The two-month test is retrospective. Seasonal capture, monthly errors and paired intervals are in [the wind and battery guide](docs/WIND_BESS_DELIVERABLES.md).
+**Completed:** Wind is available for tomorrow forecasts, historical comparisons and saved results. Over 60 common October–November 2026 dates, the matched past-values wind Ridge MAE was $7.38/MWh vs $9.55 for its simple benchmark. Wind XGBoost scored $8.98. The two-month test is retrospective. Seasonal capture, monthly errors and paired intervals are in [the wind and battery guide](docs/WIND_BESS_DELIVERABLES.md).
 
 ### M6 — Optional extension: BESS dispatch economics
-- [ ] **P1-M6-T01** Define battery parameters: MW, MWh, SOC, duration, efficiency, cycling and price benchmark.
-- [ ] **P1-M6-T02** Build a tested simple rule-based dispatch strategy and energy-arbitrage gross-margin calculation.
-- [ ] **P1-M6-T03** Implement constrained optimization with no look-ahead for prospective dispatch decisions.
-- [ ] **P1-M6-T04** Compare rule-based, predicted-price and perfect-foresight dispatch as distinct scenarios.
-- [ ] **P1-M6-T05** Stress-test degradation assumptions, efficiencies, price spreads and omitted revenue streams.
-- [ ] **P1-M6-T06** Present when storage improves value and distinguish arbitrage from full project profitability.
+- [x] **P1-M6-T01** Define battery parameters: MW, MWh, SOC, duration, efficiency, cycling and price benchmark.
+- [x] **P1-M6-T02** Build a tested simple rule-based dispatch strategy and energy-arbitrage gross-margin calculation.
+- [x] **P1-M6-T03** Implement constrained optimization with no look-ahead for prospective dispatch decisions.
+- [x] **P1-M6-T04** Compare rule-based, predicted-price and perfect-foresight dispatch as distinct scenarios.
+- [x] **P1-M6-T05** Stress-test degradation assumptions, efficiencies, price spreads and omitted revenue streams.
+- [x] **P1-M6-T06** Present when storage improves value and distinguish arbitrage from full project profitability.
 **Gate:** Transparent sensitivity analysis, no invented market revenues or claim of real-world optimality.
 
-**Delivered for review:** The battery dashboard and reproducible sensitivity report use the same power, energy, round-trip efficiency, cycling and wear limits across fixed, predicted-price and perfect-foresight schedules. Seven-day reference margins after assumed wear were $11,460, $13,923 and $14,427 respectively. Both extensions passed Streamlit checks and the full 117-test suite. M5 and M6 checklist marks await student review.
+**Completed:** The battery dashboard and reproducible sensitivity report use the same power, energy, round-trip efficiency, cycling and wear limits across fixed, predicted-price and perfect-foresight schedules. Seven-day reference margins after assumed wear were $11,460, $13,923 and $14,427 respectively. Both extensions passed Streamlit checks and the full 117-test suite. The student confirmed both milestone checklists on December 2.
 
 ---
 
@@ -142,52 +142,68 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 **Horizon decision:** Keep the next-day experiment as the operational benchmark. Use annual merchant capture prices over the operating life for valuation, combining Phase 1 historical anchors with explicit market scenarios or supplied forward curves. Compare the first operating year, the first decade and the full project life.
 
 ### M1 — Define representative investment case
-- [ ] **P2-M1-T01** Choose a hypothetical solar asset, optionally paired with storage; specify market, size, COD, and timeframe.
-- [ ] **P2-M1-T02** Build assumption register: CAPEX, OPEX, generation, degradation, PPA/merchant exposure, curtailment, financing and tax simplifications.
-- [ ] **P2-M1-T03** Research public benchmark sources and cite dates, ranges, and limitations for each assumption.
-- [ ] **P2-M1-T04** Write explicit boundary between illustrative SP15 benchmark and actual nodal realized prices.
+- [x] **P2-M1-T01** Choose a hypothetical solar asset, optionally paired with storage; specify market, size, COD, and timeframe.
+- [x] **P2-M1-T02** Build assumption register: CAPEX, OPEX, generation, degradation, PPA/merchant exposure, curtailment, financing and tax simplifications.
+- [x] **P2-M1-T03** Research public benchmark sources and cite dates, ranges, and limitations for each assumption.
+- [x] **P2-M1-T04** Write explicit boundary between illustrative SP15 benchmark and actual nodal realized prices.
+
+**For review:** [100 MW CAISO solar case and assumption register](docs/P2_SOLAR_CASE.md). The guided form links asset, offtake, operating dates and price path to the annual model. Public benchmark sources and teaching assumptions are identified in the case register.
+
 **Gate:** Auditable assumptions and documented model scope.
 
 ### M2 — Financial and energy model
-- [ ] **P2-M2-T01** Build annual/optional hourly production and revenue schedule for 20–30 years.
-- [ ] **P2-M2-T02** Implement revenue cases: fixed-price PPA, merchant, and hybrid; account for capture-value assumptions.
-- [ ] **P2-M2-T03** Model CAPEX, OPEX, simple financing and cash flows with transparent tax simplifications.
-- [ ] **P2-M2-T04** Compute NPV, IRR, payback, and DSCR only where applicable; independently check formula signs and units.
-- [ ] **P2-M2-T05** Add tests and reconcile against hand calculations and known example cases.
+- [x] **P2-M2-T01** Build annual/optional hourly production and revenue schedule for 20–30 years.
+- [x] **P2-M2-T02** Implement revenue cases: fixed-price PPA, merchant, and hybrid; account for capture-value assumptions.
+- [x] **P2-M2-T03** Model CAPEX, OPEX, simple financing and cash flows with transparent tax simplifications.
+- [x] **P2-M2-T04** Compute NPV, IRR, payback, and DSCR only where applicable; independently check formula signs and units.
+- [x] **P2-M2-T05** Add tests and reconcile against hand calculations and known example cases.
+
+**For review:** The annual schedule now compares merchant, partial PPA and full PPA cases with level-payment debt, simplified cash taxes and project/equity return metrics. [Run the financial model](docs/P2_SOLAR_CASE.md#run-and-check-the-result).
+
 **Gate:** Reproducible financial outputs, not merely visual dashboards.
 
 ### M3 — Stress-testing and decisions
-- [ ] **P2-M3-T01** Define market, project-cost, interconnection, timing and performance scenarios.
-- [ ] **P2-M3-T02** Run one-way, two-way, and optional Monte Carlo sensitivities.
-- [ ] **P2-M3-T03** Rank material assumptions by impact on NPV/IRR and show interaction effects.
-- [ ] **P2-M3-T04** Test implications of adding storage, with transparent cost/revenue boundaries.
-- [ ] **P2-M3-T05** Recommend invest, revise, or defer under explicit criteria; explain missing diligence.
+- [x] **P2-M3-T01** Define market, project-cost, interconnection, timing and performance scenarios.
+- [x] **P2-M3-T02** Run one-way, two-way, and optional Monte Carlo sensitivities.
+- [x] **P2-M3-T03** Rank material assumptions by impact on NPV/IRR and show interaction effects.
+- [x] **P2-M3-T04** Test implications of adding storage, with transparent cost/revenue boundaries.
+- [x] **P2-M3-T05** Recommend invest, revise, or defer under explicit criteria; explain missing diligence.
 **Gate:** A recommendation demonstrably follows from sensitivity results.
 
+**For review:** [Risk scenarios and decision](docs/P2_SOLAR_CASE.md#stress-tests-and-decision). The app ranks the price, cost, interconnection, timing and generation sensitivities, tests price and cost together, and compares optional storage against the same solar case. The default base and downside cases support a modeled defer decision.
+
 ### M4 — Commercial deliverable and Phase 3 interface
-- [ ] **P2-M4-T01** Add a scenario dashboard and downloadable assumption/result tables.
-- [ ] **P2-M4-T02** Make a five-slide investment committee-style briefing with supporting source notes.
-- [ ] **P2-M4-T03** Package key calculations as well-tested Python functions callable by future AI agents.
-- [ ] **P2-M4-T04** Document APIs, input validation, allowed parameter ranges and error handling.
+- [x] **P2-M4-T01** Add Project valuation to the existing Streamlit app alongside the energy views, with editable scenarios and downloadable assumption/result tables.
+  - Available for review in **Project valuation**. Compare contracts or run a price-by-cost sensitivity, then inspect cash flow, payback thresholds and loan coverage. **Predict next year** compares monthly ML with a seasonal baseline and passes an annual price into year one. **Forecast project years** compares Ridge, XGBoost and Cambium with annual and monthly views, and carries a selected annual path into valuation. The market view can also pass a complete SP15 solar window as a year-one price scenario. [Walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit)
+- [x] **P2-M4-T02** Make a five-slide investment committee-style briefing with supporting source notes.
+- [x] **P2-M4-T03** Package key calculations as well-tested Python functions callable by future AI agents.
+- [x] **P2-M4-T04** Document APIs, input validation, allowed parameter ranges and error handling.
+
+**For review:** [Committee PDF](reports/phase2/investment_briefing.pdf) · [Editable slides](reports/phase2/investment_briefing.pptx) · [Presenter brief](docs/P2_PRESENTER_BRIEF.md) · [Investment API and input validation](docs/P2_INVESTMENT_API.md).
+
 **Gate:** Human-auditable model ready for programmatic reuse.
+
+**Validation checkpoint:** The student accepted the delivered Phase 2 scope. The annual model, deterministic sensitivities, investment flow, exports and seven-slide briefing were verified. Optional hourly project cash flows and Monte Carlo sensitivity remain extensions.
 
 ---
 
 ## PHASE 3: Agentic Renewables Advisory Workflow
 **Goal:** Test whether grounded AI agents improve research, analytical workflow and decision communication without obscuring uncertainty or bypassing human review.
 
+**Toolkit pilot:** The student approved the setup with six agent role briefs, seven skills including MBB slides, runnable market and investment tools, and a dated public source register. The case briefs and reference results support M1 evaluation. [Advisory pilot](advisory/README.md) · [Toolkit design](docs/P3_ADVISORY_TOOLKIT.md)
+
 ### M1 — Workflow and evaluation design
-- [ ] **P3-M1-T01** Map a real public-data-only advisory workflow from client brief to decision memo.
+- [x] **P3-M1-T01** Map a real public-data-only advisory workflow from client brief to decision memo.
 - [ ] **P3-M1-T02** Define benchmark cases, expected outputs, factual rubric, analyst time, token/API cost, and failure conditions.
 - [ ] **P3-M1-T03** Run baseline workflow manually and with one general-purpose LLM; retain outputs.
 - [ ] **P3-M1-T04** Design approval gates, citation requirements, prohibited unsupported claims and data-security restrictions.
 **Gate:** Measurable baseline and evaluation protocol before creating agents.
 
 ### M2 — Reusable skills, tools and references
-- [ ] **P3-M2-T01** Create a `market-analysis` skill with instructions, examples, valid input/output schema and methods.
-- [ ] **P3-M2-T02** Create a `financial-modeling` skill backed by Phase 2 deterministic calculations.
+- [x] **P3-M2-T01** Create a `market-analysis` skill with instructions, examples, valid input/output schema and methods.
+- [x] **P3-M2-T02** Create a `financial-modeling` skill backed by Phase 2 deterministic calculations.
 - [ ] **P3-M2-T03** Create `permitting-research` and `investment-diligence` skills with source verification and human review requirements.
-- [ ] **P3-M2-T04** Expose validated data/model functions via simple callable tools; add MCP only if it improves integration.
+- [x] **P3-M2-T04** Expose validated data/model functions via simple callable tools; add MCP only if it improves integration.
 - [ ] **P3-M2-T05** Curate and version references, example outputs, test fixtures and source-access constraints.
 **Gate:** Each tool/skill runs and passes tests independently, without a multi-agent system.
 
@@ -211,4 +227,4 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 ---
 
 ## Current next action
-Define the first solar project case, document where each assumption comes from, and reconcile one year of energy, revenue and cost by hand.
+Run and score the manual and general-purpose LLM baselines on the [two public briefs](advisory/examples/briefs.md). Compare the results with the [verified reference answers](reports/advisory/pilot_reference.md) before evaluating the guided workflow.

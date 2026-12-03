@@ -1,5 +1,6 @@
 """Renewables learning dashboard: forecast results, on-demand replay and market history."""
 from datetime import date,timedelta
+from decimal import Decimal
 import json
 from pathlib import Path
 import numpy as np
@@ -22,7 +23,7 @@ from src.m2_analysis import load_built,add_benchmark,capture_table,negative_expo
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='Renewables Lab',layout='wide')
 st.title('Renewables Lab')
-st.caption('CAISO capture prices and market history')
+st.caption('CAISO market analysis and project economics')
 
 
 @st.cache_data(show_spinner=False)
@@ -90,6 +91,13 @@ def render_market_page():
 def formatted(value,digits=2):return f'{value:,.{digits}f}' if pd.notna(value) else 'Unavailable'
 
 
+def open_valuation_with_price(first: date, last: date, price: Decimal) -> None:
+    from src.finance.cases import Sp15SolarPrice
+
+    st.session_state.valuation_price_handoff = Sp15SolarPrice(first, last, price)
+    st.session_state.dashboard_view = 'Project valuation'
+
+
 def render_market(market_error, first, last, hourly, tables, manifest, technology, hub):
     st.subheader('What did generation earn at market prices?')
     if market_error:
@@ -111,6 +119,13 @@ def render_market(market_error, first, last, hourly, tables, manifest, technolog
     elif pd.notna(result['capture_discount_usd_per_mwh']):
         difference=result['capture_discount_usd_per_mwh'];direction='below' if difference>=0 else 'above'
         st.caption(f"{technology.title()} captured ${abs(difference):.2f}/MWh {direction} the flat benchmark.")
+    if technology == 'solar' and hub == 'SP15' and result['status'] == 'ok':
+        price = Decimal(str(result['export_capture_price'])).quantize(Decimal('.01'))
+        st.button(
+            'Use capture price in valuation', key='use_market_capture_in_valuation', icon=':material/arrow_forward:',
+            help='Prefill the year-one merchant capture price with this observed SP15 solar price.',
+            on_click=open_valuation_with_price, args=(first, last, price),
+        )
     overview,capture,context=st.tabs(['Market activity','Capture value','Prices & output'])
     with overview:
         x=selected.index.tz_convert('UTC').tz_localize(None)
@@ -168,8 +183,8 @@ def render_market(market_error, first, last, hourly, tables, manifest, technolog
         st.caption(f"Market analysis version {manifest['analysis_id']}. Cached local data; no downloads occur from dashboard interaction.")
 
 
-replay, results, market, battery = st.tabs(
-    ['Try a model', 'Forecast results', 'Explore the market', 'Battery scenarios'],
+replay, valuation, results, market, battery = st.tabs(
+    ['Try a model', 'Project valuation', 'Forecast results', 'Explore the market', 'Battery scenarios'],
     key='dashboard_view', on_change='rerun',
 )
 if replay.open:
@@ -190,3 +205,7 @@ if market.open:
 if battery.open:
     with battery:
         ui_module('src.battery_dashboard').render(ROOT)
+
+if valuation.open:
+    with valuation:
+        ui_module('src.valuation_dashboard').render()

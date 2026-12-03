@@ -9,7 +9,9 @@ import streamlit as st
 
 from src.dashboard_runtime import ui_module
 
-TOMORROW = 'Predict tomorrow'
+PREDICT = 'Predict'
+NEXT_YEAR = 'Predict next year'
+PROJECT_YEARS = 'Forecast project years'
 COMPARE = 'Compare forecasts'
 
 
@@ -89,18 +91,33 @@ def show_learning_curve(lab, frame, draft, maximum, result):
 
 
 def render(root):
-    lab = ui_module('src.training_lab')
-    live = ui_module('src.live_forecast')
-    mode = st.segmented_control('What would you like to do?', [TOMORROW, COMPARE],
+    if st.session_state.get('forecast_path') == 'Predict tomorrow':
+        st.session_state['forecast_path'] = PREDICT
+    mode = st.segmented_control('What would you like to do?', [PREDICT, COMPARE],
                                 key='forecast_path', persist_state='session')
     if not mode:
-        st.caption('Forecast the next Pacific delivery day or compare models on dates with observed prices.')
+        st.caption('Predict tomorrow or explore project-year prices. Compare forecasts on observed dates.')
         return
+    if mode == PREDICT:
+        if st.session_state.get('forecast_horizon') == 'Project years':
+            st.session_state['forecast_horizon'] = PROJECT_YEARS
+        horizon = st.segmented_control(
+            'Forecast horizon', ('Tomorrow', NEXT_YEAR, PROJECT_YEARS), default='Tomorrow',
+            key='forecast_horizon', required=True, persist_state='session',
+        )
+        if horizon == NEXT_YEAR:
+            ui_module('src.long_horizon_dashboard').render_next_year(root)
+            return
+        if horizon == PROJECT_YEARS:
+            ui_module('src.long_horizon_dashboard').render_project_years(root)
+            return
     technology = st.segmented_control('Technology', ['Solar', 'Wind'], default='Solar',
                                       key='guided_technology', required=True, persist_state='session')
     if technology not in ('Solar', 'Wind'):
         return
-    tomorrow = mode == TOMORROW
+    lab = ui_module('src.training_lab')
+    live = ui_module('src.live_forecast')
+    tomorrow = mode == PREDICT
     wind = ui_module('src.wind_forecast') if technology == 'Wind' else None
     model_options = list(wind.MODELS) if wind else list(lab.MODEL_NAMES)
     state_key = 'guided_tomorrow' if tomorrow else 'guided_compare'

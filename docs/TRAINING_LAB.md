@@ -4,7 +4,7 @@ Open **Try a model** and pick a path.
 
 | Path | Steps |
 |---|---|
-| **Predict tomorrow** | Choose models → set training days → **Run forecast**. |
+| **Predict → Tomorrow** | Choose models → set training days → **Run forecast**. |
 | **Compare forecasts** | Choose models → select the evaluation date range → set training days → **Run comparison**. A one-day range works for a single historical forecast. |
 
 Both paths include the simple forecast for comparison. The slider sets **calendar days**. Gaps in archived inputs can leave fewer usable training days, and each fit needs at least 120. Past-values models use cached history starting in October 2023. Weather models require complete original forecasts, available from January 2025 in the historical archive. Earlier hourly and blend models can still be tried through **Saved experiment replay**.

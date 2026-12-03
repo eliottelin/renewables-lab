@@ -1,6 +1,6 @@
 # Tomorrow forecast
 
-Open **Try a model → Predict tomorrow**. Choose one or more models, set the number of calendar days in the training window, and press **Run forecast**. Each fit uses actual history through delivery day minus three days.
+Open **Try a model → Predict → Tomorrow**. Choose one or more models, set the number of calendar days in the training window, and press **Run forecast**. Each fit uses actual history through delivery day minus three days.
 
 Past-values models can run as soon as their actual history is available. Models with weather check for the original HRRR 12 UTC run after 08:00 Pacific. The app checks the University of Utah Zarr archive first and reads the equivalent native NOAA GRIB2 files if the Zarr run is missing, late, or incomplete. It requires complete hourly temperature and solar radiation at the same grid cells used for training, with source publication by 08:00 Pacific. When neither feed supplies eligible weather, the weather model shows its availability status. Any selected past-values models and the simple forecast appear alongside it.
 

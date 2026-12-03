@@ -9,7 +9,13 @@ A learning-first project on what solar and wind generation earns in the wholesal
 - **Wind and batteries** — Forecast wind capture prices or compare three battery dispatch strategies on historical hourly hub prices. See the [wind and battery guide](docs/WIND_BESS_DELIVERABLES.md).
 - **Developer briefing** — Walk through the market exposure of an illustrative 100 MW solar project. Start with the [PDF](reports/m4/solar_briefing.pdf), [editable PowerPoint](reports/m4/solar_briefing.pptx), and [five-minute presenter brief](docs/M4_PRESENTER_BRIEF.md).
 
-Next-day forecasts support operational questions. Asset development over one, ten, or twenty-five years calls for annual market scenarios and project cash flows. Phase 2 will connect annual capture-price paths and contracts to project economics. The [roadmap](ROADMAP.md) tracks all phases.
+## Phase 2 investment screen
+
+Open **Project valuation → Start investment case** to define the solar asset, contract and price path, then run project and equity cash flow. Review one- and two-way risks, compare optional storage and export a decision memo, case snapshot and annual schedules. The 100 MW example illustrates how a PPA improves debt coverage and how equipment and interconnection costs affect the decision. [Case walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit) · [Python API](docs/P2_INVESTMENT_API.md) · [Committee briefing](reports/phase2/investment_briefing.pdf) · [Roadmap](ROADMAP.md)
+
+## Phase 3 advisory pilot
+
+Open the repository in Codex and start with the [advisory toolkit](advisory/README.md). The pilot includes two public briefs, a role chart, seven skills, runnable market and investment tools, and a public source register.
 
 ## Run the dashboard
 
@@ -29,7 +35,7 @@ Use **Explore the market** to see generation, prices and capture value. Use **Fo
 
 ## Data and reproduction
 
-The full original cache lives in `data/raw/` and `data/processed/`, including acquisition metadata and frozen experiment inputs. Restore the verified archive to run the full dashboard or reproduce prior experiments on another machine. Git carries the source, tests, methodologies and selected evidence. See the [data archive and restore instructions](docs/DATA_ARCHIVE.md).
+The working cache lives in `data/raw/` and `data/processed/`. The verified local archive preserves the original files, including historical weather and acquisition metadata for exact replay. Git carries the source, tests, methodologies and selected evidence. The bundled advisory examples and project valuation run without the archive. Historical market views and model retraining use the processed cache. See the [data archive and restore instructions](docs/DATA_ARCHIVE.md).
 
 To inspect the project from a code-only checkout, open the [static market review](reports/m2_review.html) or [forecast review](reports/m3_weather_review.html) in a browser. The briefing can also be regenerated from its bundled evidence with no network or dataset restoration:
 
@@ -46,6 +52,7 @@ The tests identify integration cases that require the full cache. For offline mo
 | Path | Contents |
 |---|---|
 | `app.py`, `src/` | Dashboard, data preparation, market value, and forecast/dispatch models |
+| `src/finance/` | Annual project energy, revenue, and cash-flow model |
 | `scripts/`, `tests/` | Build and run commands, plus automated validation |
 | `notebooks/`, `reports/` | Executed market exploration, evidence, and briefing |
 | `docs/` | Requirements, source methods, and model cards |
