@@ -348,6 +348,11 @@
 - Moved market history out of `app.py` and project price projections into the long-horizon view. The market page now explains how to get its data when opened from a fresh checkout. Added focused refactor and verification practices to [AGENTS.md](AGENTS.md) from the two requested upstream references.
 - All 152 tests passed before and after the changes, with 80 existing warnings. Type checks and `git diff --check` passed. On a temporary Streamlit server, confirmed the $14.01/MWh June market handoff and the XGBoost monthly projection and annual payback handoff. A clean source snapshot also passed the market empty state, valuation entry point, and both advisory commands.
 
+### 2026-12-03 — Cross-phase project briefing
+- Committed the repository cleanup as `0c25f1f`. Built a ten-slide overview from bundled market/forecast evidence and the same deterministic investment case used by the dashboard and advisory tool. [Editable slides](reports/project/renewables_advisory_lab.pptx) · [PDF](reports/project/renewables_advisory_lab.pdf) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
+- Verified the slides against the case results and visually reviewed all PDF pages. Checked the PowerPoint's editable elements, speaker notes and slide titles, and verified 11 clickable source links in each format. Rebuilt from a clean source snapshot and matched all PDF bytes and PowerPoint package contents. All 152 tests passed with 80 existing warnings. Type checking and whitespace checks passed.
+- The overview shows the advisory toolkit as a pilot. The manual and general-purpose LLM comparisons remain open.
+
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID
 - **Outcome:**

@@ -192,6 +192,8 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 
 **Toolkit pilot:** The student approved the setup with six agent role briefs, seven skills including MBB slides, runnable market and investment tools, and a dated public source register. The case briefs and reference results support M1 evaluation. [Advisory pilot](advisory/README.md) · [Toolkit design](docs/P3_ADVISORY_TOOLKIT.md)
 
+**Project overview:** The [cross-phase slides](reports/project/renewables_advisory_lab.pdf) and [presenter brief](docs/PROJECT_PRESENTER_BRIEF.md) connect the market analysis, valuation case and advisory pilot. The workflow comparisons remain open.
+
 ### M1 — Workflow and evaluation design
 - [x] **P3-M1-T01** Map a real public-data-only advisory workflow from client brief to decision memo.
 - [ ] **P3-M1-T02** Define benchmark cases, expected outputs, factual rubric, analyst time, token/API cost, and failure conditions.
