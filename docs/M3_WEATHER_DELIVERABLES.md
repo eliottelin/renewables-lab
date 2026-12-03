@@ -24,7 +24,7 @@ Open or refresh **http://127.0.0.1:8501**. Forecast results opens the updated Oc
 | Weather extraction | `src/weather_inputs.py`, `scripts/fetch_weather.py` |
 | Model experiment | `src/forecasting_weather.py`, `scripts/build_m3_weather.py` |
 | Local data, predictions and lock | `data/processed/m3_weather_v1/` |
-| Raw NOAA cache | `data/raw/weather/hrrr/` (a few GB, ignored by Git) |
+| Raw NOAA cache | `data/raw/weather/hrrr/` (live inputs may be cached locally, historical surface files were removed) |
 | Fresh CAISO hourly data / quality | `data/processed/2026-10-01_2026-12-01/`; corresponding `reports/m1_...` files |
 | Three figures | `reports/figures/m3_weather/` |
 
@@ -36,7 +36,7 @@ The gain was inconsistent: October MAE was $7.24 versus $13.03 for the simple fo
 
 ## Reproduce
 
-After installing `requirements-ml.txt`, the stages are:
+The saved results are available in **Forecast results** when the processed cache is present. The [static forecast review](../reports/m3_weather_review.html) and Phase 1 briefing are bundled in Git. With the required local source files and `requirements-ml.txt` installed, the original offline build used these stages:
 
 ```bash
 .venv/bin/python scripts/build_m3_weather.py --stage weather --offline
@@ -46,7 +46,7 @@ After installing `requirements-ml.txt`, the stages are:
 .venv/bin/python -m pytest -q
 ```
 
-`select` verifies/reuses the existing immutable lock rather than retuning. The default `--offline` full build also reprocesses cached target/weather inputs; it needs the ignored source cache. A clean checkout does not contain those source bytes. Never delete the lock to choose a model after seeing the test.
+`select` verifies and reuses the existing immutable lock. The `--offline` full build reprocesses cached target and weather inputs and requires local source files. The historical HRRR surface files used for the original experiment are no longer in the working cache. Use the existing processed features and saved results for replay, or obtain inputs for a new build. Preserve the lock when evaluating the original test period. [Data cache](DATA_CACHE.md)
 
 ## Interpret / inspect
 
@@ -58,4 +58,4 @@ After installing `requirements-ml.txt`, the stages are:
 
 `selection_lock.json` / `experiment_manifest.json`: fixed choices, input/code/software hashes and output integrity. Weather JSON manifests record source URLs, SHA256, source Last-Modified and retrieval UTC for every original object. Late or missing weather is excluded. Development weather: 15,311/15,311 hours; fresh weather: 1,465/1,465 hours.
 
-Original actual-price/generation revision vintages remain unverified under the D−3 readiness assumption. Regional weather is not capacity-weighted plant weather or a true load forecast. The hourly component ratio is an engineering estimate, not generally an expected random ratio. Forecasts are historical, not a live next-day service. M4 remains pending.
+Original actual-price and generation revision vintages remain unverified under the D−3 readiness assumption. The weather proxies are regional. The hourly component ratio is an engineering estimate whose expected value can differ from expected daily capture price. See the [Phase 1 briefing](M4_DELIVERABLES.md) for the commercial walkthrough.

@@ -15,6 +15,14 @@ This is a learning-first renewable energy market-value and ML project for a stud
 9. Don't add LLMs, agents or MCP integrations in Phase 1 unless explicitly requested; use deterministic calculations for finance and metrics.
 10. Stop after one task and summarize exactly what to inspect next.
 
+## Code changes and verification
+
+- Surface assumptions that would change the result. For multi-step work, name the affected entry points and the checks before editing.
+- Reuse the smallest working implementation. Keep refactors tied to the requested scope and preserve existing inputs, outputs, and callers.
+- For refactors, run the relevant tests before and after. Exercise the normal entry point after the edit and report what the fresh results prove, including skipped checks and warnings.
+
+Adapted from [Karpathy Guidelines](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/skills/karpathy-guidelines/SKILL.md) and [Superpowers verification](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md).
+
 ## Energy analysis guardrails
 - CAISO-wide solar and wind output + SP15 day-ahead hub price forms an **illustrative capture-price benchmark**. It is not realized nodal revenue or project PPA revenue.
 - Always document MW versus MWh and 5-minute versus hourly conversion.

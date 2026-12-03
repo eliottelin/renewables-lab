@@ -2,7 +2,7 @@
 
 Start from the project folder with `.venv/bin/python scripts/run_dashboard.py` and open http://127.0.0.1:8501.
 
-Historical views use validated local tables. **Predict → Tomorrow** can refresh recent CAISO and NOAA inputs on a forecast run. Restore the archived historical weather objects for an exact source rebuild. [Dashboard data and archive](DATA_ARCHIVE.md#what-the-dashboard-loads)
+Historical views use validated local tables. **Predict → Tomorrow** can refresh recent CAISO and NOAA inputs on a forecast run. [Dashboard data and cache](DATA_CACHE.md)
 
 | View | What you can do |
 |---|---|

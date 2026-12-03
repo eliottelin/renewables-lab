@@ -1,6 +1,7 @@
 """Streamlit views for the next-calendar-year experiment and project scenarios."""
 
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import cast
 from zoneinfo import ZoneInfo
@@ -11,9 +12,11 @@ import streamlit as st
 
 from src.dashboard_data import source_paths
 from src.dashboard_runtime import ui_module
-from src.finance.grid_prices import SOURCE_URL, load_grid_prices
+from src.finance.cases import EXAMPLE_PROJECT, MARKET_PRICES, capture_price_path
+from src.finance.grid_prices import SOURCE_URL, GridPriceScenario, load_grid_prices
 from src.long_run_forecast import (
     LAST_PRICE, ML_MODELS, ML_SOURCE, XGBOOST_SOURCE, LongRunForecast, load_monthly_profiles, long_run_forecast,
+    monthly_price_projection,
 )
 from src.next_year_forecast import MODELS, RIDGE, monthly_history, next_year_forecast
 
@@ -111,9 +114,8 @@ def render_project_years(root: Path) -> None:
         "Price source", (CAMBIUM, LONG_RUN_ML, ILLUSTRATIVE), default=CAMBIUM, required=True,
         key="project_price_source", persist_state="session",
     )
-    valuation = ui_module("src.valuation_dashboard")
     if source == ILLUSTRATIVE:
-        valuation.render_price_projection()
+        render_price_projection()
         return
     if source == LONG_RUN_ML:
         render_long_run_ml(root)
@@ -123,11 +125,148 @@ def render_project_years(root: Path) -> None:
     except (OSError, ValueError, KeyError, ArithmeticError) as exc:
         st.warning(f"Cambium price paths could not be loaded. {exc}")
         return
-    valuation.render_price_projection(grid)
+    render_price_projection(grid)
     with st.expander("Grid scenario source"):
         st.caption("Modeled regional marginal energy costs include end-use losses and have a zero floor. "
                    "The projection is a solar-weighted proxy for market value.")
         st.markdown(f"[Cambium 2024 Scenario Viewer]({SOURCE_URL})")
+
+
+def render_price_projection(
+    grid: dict[str, GridPriceScenario] | None = None,
+    *,
+    comparison: dict[str, GridPriceScenario] | None = None,
+    other_model: dict[str, GridPriceScenario] | None = None,
+    monthly_profiles: pd.DataFrame | None = None,
+) -> None:
+    st.subheader("Solar capture-price projection")
+    st.caption("Scenario-based prices for uncontracted solar sales, in real 2025 dollars.")
+    if grid is not None:
+        market = st.selectbox("Grid scenario", tuple(grid), key="projection_grid", persist_state="session")
+    else:
+        market = st.segmented_control(
+            "Price scenario", (*MARKET_PRICES, "Custom"), default="Base", required=True,
+            key="projection_market", persist_state="session",
+        ) or "Base"
+    left, right = st.columns(2)
+    with left:
+        first_year = st.number_input(
+            "First operating year", 2027, 2070, EXAMPLE_PROJECT.first_operating_year,
+            key="projection_first_year", required=True, persist_state="session",
+        )
+    with right:
+        operating_years = st.number_input(
+            "Operating life (years)", 20, 30, EXAMPLE_PROJECT.operating_years,
+            key="projection_operating_years", required=True, persist_state="session",
+        )
+    anchors = MARKET_PRICES.get(market, MARKET_PRICES["Base"])
+    if market == "Custom":
+        with left:
+            first = st.number_input(
+                "Year 1 capture price ($/MWh)", -1000., 2000., float(anchors[0]), step=1.,
+                format="%.2f", key="projection_year_one", required=True, persist_state="session",
+            )
+        with right:
+            tenth = st.number_input(
+                "Year 10 capture price ($/MWh)", -1000., 2000., float(anchors[1]), step=1.,
+                format="%.2f", key="projection_year_ten", required=True, persist_state="session",
+            )
+        anchors = (Decimal(str(first)), Decimal(str(tenth)))
+    scenario = grid[market] if grid is not None else None
+    if scenario is not None:
+        try:
+            prices = scenario.annual_prices(first_year, operating_years)
+        except ValueError as exc:
+            st.warning(str(exc))
+            return
+        if comparison is None:
+            st.caption("Cambium 2024 CAISO regional energy-cost proxy, weighted by modeled utility solar generation. "
+                       "Interpolate between model years and hold 2050 prices afterward.")
+        else:
+            st.caption("Both models use projected utility-scale solar share. The paths hold their 2050 prices afterward.")
+    else:
+        prices = capture_price_path(*anchors, operating_years)
+        st.caption(f"Year 1 · {prices[0]:,.2f} $/MWh → year 10 · {prices[9]:,.2f} $/MWh. "
+                   "The year-10 price is held for the rest of the project.")
+    period = "Calendar year"
+    price = "Capture price ($/MWh)"
+    path = pd.DataFrame({
+        period: range(first_year, first_year + operating_years),
+        price: [float(value) for value in prices],
+    })
+    method_labels = {price: scenario.source} if scenario is not None else {}
+    if comparison is not None and scenario is not None:
+        benchmark = comparison[market].annual_prices(first_year, operating_years)
+        path["Cambium benchmark ($/MWh)"] = [float(value) for value in benchmark]
+        method_labels["Cambium benchmark ($/MWh)"] = "Cambium"
+    if other_model is not None:
+        other = other_model[market]
+        column = f"{other.source} ($/MWh)"
+        path[column] = [float(value) for value in other.annual_prices(first_year, operating_years)]
+        method_labels[column] = other.source
+    valuation = ui_module("src.valuation_dashboard")
+    st.button(
+        "Use price path in valuation", type="primary", key="projection_open_valuation",
+        on_click=valuation.open_grid_in_valuation if scenario is not None else valuation.open_projection_in_valuation,
+        args=(scenario, first_year, operating_years) if scenario is not None else
+             (market, first_year, operating_years, anchors),
+        help=(f"Open valuation with {scenario.source}'s annual prices and the selected operating life."
+              if scenario is not None and comparison is not None else
+              "Open the project assumptions with this price path and operating life."),
+    )
+
+    resolution = "Annual"
+    if monthly_profiles is not None:
+        resolution = st.segmented_control(
+            "Price interval", ("Annual", "Monthly"), default="Annual", required=True,
+            key="long_run_price_interval", persist_state="session",
+        ) or "Annual"
+    if resolution == "Monthly" and monthly_profiles is not None:
+        path = monthly_price_projection(monthly_profiles, market, path.set_index(period)).reset_index()
+        period = "Month"
+        st.caption("Monthly estimates follow Cambium seasonality. Solar-weighted prices match each annual estimate.")
+        options = ["All project years", *(str(year) for year in range(first_year, first_year + operating_years))]
+        year = st.selectbox("Chart year", options, index=1, key="long_run_chart_year")
+        visible = path if year == options[0] else path.loc[path["Month"].dt.year.eq(int(year))]
+        x = alt.X("Month:T", scale=alt.Scale(type="utc"), axis=alt.Axis(
+            format="%b %Y" if year != options[0] else "%Y", tickCount=7,
+        ))
+        date_tip = alt.Tooltip("Month:T", timeUnit="utcyearmonth", format="%b %Y")
+    else:
+        visible = path
+        x = alt.X(f"{period}:Q", scale=alt.Scale(zero=False, nice=False), axis=alt.Axis(format="d", tickCount=7))
+        date_tip = alt.Tooltip(f"{period}:Q", format="d")
+    plot = visible
+    tips: list[alt.Tooltip | str] = [date_tip, alt.Tooltip(f"{price}:Q", format=".2f")]
+    if comparison is not None:
+        plot = visible[[period, *method_labels]].rename(columns=method_labels).melt(
+            id_vars=period, var_name="Method", value_name=price,
+        )
+        tips.insert(1, "Method:N")
+    chart = cast(alt.Chart, alt.Chart(plot).mark_line()).encode(
+        x=x, y=alt.Y(f"{price}:Q"), tooltip=tips,
+    )
+    if comparison is not None:
+        chart = chart.encode(
+            color=alt.Color("Method:N", legend=alt.Legend(orient="bottom"),
+                            scale=alt.Scale(domain=[ML_SOURCE, XGBOOST_SOURCE, "Cambium"],
+                                            range=["#0072B2", "#9C427C", "#D97706"])),
+        )
+    st.altair_chart(chart, width="stretch", height=275 if comparison is not None else 230,
+                    alt=f"{resolution} projected solar capture prices")
+    with st.expander(f"{resolution} prices"):
+        if resolution == "Monthly":
+            path["Month"] = path["Month"].dt.strftime("%Y-%m")
+        column_config = {column: st.column_config.NumberColumn(format="%.2f") for column in path.columns
+                         if column.endswith("($/MWh)")}
+        if resolution == "Monthly":
+            column_config["Solar generation weight"] = st.column_config.NumberColumn(format="percent")
+        st.dataframe(path, hide_index=True, alt=f"{resolution} projected solar capture-price table",
+                     column_config=column_config)
+        if resolution == "Monthly":
+            export = path.rename(columns={column: f"{method} ($/MWh)" for column, method in method_labels.items()})
+            st.download_button("Monthly prices CSV", export.to_csv(index=False), "long_run_solar_monthly.csv",
+                               "text/csv", on_click="ignore")
 
 
 def render_long_run_ml(root: Path) -> None:
@@ -158,7 +297,7 @@ def render_long_run_ml(root: Path) -> None:
     model = st.segmented_control("Model for valuation", ML_MODELS, default=ML_SOURCE, required=True,
                                  key="long_run_valuation_model", persist_state="session") or ML_SOURCE
     selected, other = (result.paths, result.xgboost_paths) if model == ML_SOURCE else (result.xgboost_paths, result.paths)
-    ui_module("src.valuation_dashboard").render_price_projection(
+    render_price_projection(
         selected, comparison=grid, other_model=other, monthly_profiles=monthly,
     )
 

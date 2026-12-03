@@ -1,23 +1,21 @@
 # Renewables Advisory Lab
 
-A learning-first project on what solar and wind generation earns in the wholesale market, how well it can be forecast, and what that means for a developer evaluating a project.
+Explore what solar and wind earn in CAISO's wholesale market, test ways to forecast that value, and see how prices flow into an illustrative solar investment case.
 
-## Phase 1 results
+**Capture price** is the average wholesale price weighted by exported MWh. The market study combines CAISO-wide output with hub prices, typically SP15 day-ahead prices. Use it as a regional benchmark for generation timing.
 
-- **Market value** — Compare flat wholesale prices with solar and wind capture prices, which weight each hour by exported MWh. This study combines CAISO-wide solar and wind output with SP15 day-ahead hub prices as a regional benchmark. See the [market findings](reports/M2_FINDINGS.md) and [dashboard guide](docs/DASHBOARD_GUIDE.md).
-- **Next-day forecasts** — In the locked October–November 2026 test, weather-informed XGBoost averaged $8.54/MWh in absolute error, versus $10.86/MWh for the simple forecast over 60 days. The paired interval included zero, and the model lost to the baseline in November. The simple forecast averages the latest eligible capture price (usually three days back) and the price seven days back. See the [forecast evidence](reports/M3_WEATHER_FINDINGS.md) and [training lab](docs/TRAINING_LAB.md).
-- **Wind and batteries** — Forecast wind capture prices or compare three battery dispatch strategies on historical hourly hub prices. See the [wind and battery guide](docs/WIND_BESS_DELIVERABLES.md).
-- **Developer briefing** — Walk through the market exposure of an illustrative 100 MW solar project. Start with the [PDF](reports/m4/solar_briefing.pdf), [editable PowerPoint](reports/m4/solar_briefing.pptx), and [five-minute presenter brief](docs/M4_PRESENTER_BRIEF.md).
+## Start here
 
-## Phase 2 investment screen
+| I want to | Open |
+|---|---|
+| See what the market analysis found | [Market review](reports/m2_review.html) or [findings memo](reports/M2_FINDINGS.md) |
+| Compare forecast accuracy | [Forecast review](reports/m3_weather_review.html) or [model findings](reports/M3_WEATHER_FINDINGS.md) |
+| Walk through a solar investment | [Committee briefing](reports/phase2/investment_briefing.pdf) or [presenter notes](docs/P2_PRESENTER_BRIEF.md) |
+| Try an advisory case in Codex | [Advisory pilot](advisory/README.md) and [two public briefs](advisory/examples/briefs.md) |
 
-Open **Project valuation → Start investment case** to define the solar asset, contract and price path, then run project and equity cash flow. Review one- and two-way risks, compare optional storage and export a decision memo, case snapshot and annual schedules. The 100 MW example illustrates how a PPA improves debt coverage and how equipment and interconnection costs affect the decision. [Case walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit) · [Python API](docs/P2_INVESTMENT_API.md) · [Committee briefing](reports/phase2/investment_briefing.pdf) · [Roadmap](ROADMAP.md)
+Open the HTML reviews in a browser. The reviews, briefings, and bundled advisory examples use files included in Git.
 
-## Phase 3 advisory pilot
-
-Open the repository in Codex and start with the [advisory toolkit](advisory/README.md). The pilot includes two public briefs, a role chart, seven skills, runnable market and investment tools, and a public source register.
-
-## Run the dashboard
+## Run locally
 
 From the project root with Python 3.11 or newer:
 
@@ -29,31 +27,40 @@ python scripts/check_environment.py
 python scripts/run_dashboard.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:8501). On macOS, XGBoost may require Homebrew's `libomp`. Windows PowerShell uses `.venv\Scripts\Activate.ps1`. A tested [macOS arm64 dependency lock](requirements-m4-macos-arm64.lock.txt) is available for exact Phase 1 reproduction.
+Open [localhost:8501](http://127.0.0.1:8501). On macOS, XGBoost may require Homebrew's `libomp`. For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-Use **Explore the market** to see generation, prices and capture value. Use **Forecast results** for saved out-of-sample comparisons, or **Try a model** to choose a model and fit history before running a forecast. Today's date determines the requested next-day forecast in Pacific time. Market views use local caches, and the next-day workflow can request recent data from CAISO and NOAA when run. Read the [dashboard guide](docs/DASHBOARD_GUIDE.md) and [live forecast method](docs/LIVE_FORECAST.md) for the controls and data cutoffs.
+- **Project valuation → Start investment case** runs from a fresh checkout. Set the solar capacity, contract and merchant price path, then inspect annual cash flow, payback, debt coverage and sensitivities. [Investment walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit)
+- **Try a model → Predict → Forecast project years** compares bundled price scenarios and can send an annual price path to valuation. Next-day and next-year model fitting use processed history. [Dashboard guide](docs/DASHBOARD_GUIDE.md)
+- **Explore the market**, **Forecast results**, and **Battery scenarios** use validated local data. **Predict → Tomorrow** can refresh recent inputs from CAISO and NOAA. [Data requirements and rebuild links](docs/DATA_CACHE.md)
 
-## Data and reproduction
-
-The working cache lives in `data/raw/` and `data/processed/`. The verified local archive preserves the original files, including historical weather and acquisition metadata for exact replay. Git carries the source, tests, methodologies and selected evidence. The bundled advisory examples and project valuation run without the archive. Historical market views and model retraining use the processed cache. See the [data archive and restore instructions](docs/DATA_ARCHIVE.md).
-
-To inspect the project from a code-only checkout, open the [static market review](reports/m2_review.html) or [forecast review](reports/m3_weather_review.html) in a browser. The briefing can also be regenerated from its bundled evidence with no network or dataset restoration:
+Try the advisory tools after installing the requirements. Both examples work from a fresh checkout.
 
 ```sh
-python -m pip install python-pptx==1.0.2 reportlab==5.1.3
-python scripts/build_m4.py --evidence reports/m4/evidence.json --output-dir /tmp/renewables-m4-review
+python -m advisory.tools.market_brief --example
+python -m advisory.tools.replay_case --example
+```
+
+## What the project found
+
+- **Market value.** Solar output tends to coincide with lower SP15 prices. The market review shows how the timing of exports changes the average price earned, including during negative-price hours. [Market brief](reports/m4/solar_briefing.pdf)
+- **Day-ahead forecasting.** Weather-informed XGBoost averaged $8.54/MWh in absolute error versus $10.86/MWh for the simple forecast over 60 test days. The paired uncertainty interval included zero, and XGBoost lost to the baseline in November. [Forecast evidence](reports/M3_WEATHER_FINDINGS.md)
+- **Investment screening.** The 100 MW case shows how contract coverage, equipment and interconnection costs, and optional storage affect value. The model supports merchant, partial PPA, and full PPA cases. [Example assumptions](docs/P2_SOLAR_CASE.md) · [Python API](docs/P2_INVESTMENT_API.md)
+- **Advisory pilot.** Six role briefs, seven skills, and two Python tools support market and investment reviews. The independent manual and LLM benchmarks are pending. [Pilot results](reports/advisory/pilot_reference.md)
+
+## Develop and test
+
+```sh
 LOKY_MAX_CPU_COUNT=1 python -m pytest -q
 ```
 
-The tests identify integration cases that require the full cache. For offline model rebuilds, source acquisition, and experiment checksums, follow the [reproduction guide](docs/M4_DELIVERABLES.md). The [data method](docs/DATA_METHOD.md) explains the conversion from five-minute MW to hourly MWh, Pacific time alignment, missing DST hours, and signed-price rules.
-
-## Project layout
+The suite covers market and forecast calculations, project economics, app flows, and advisory case replay. Tests that require local histories skip when the relevant files are unavailable. The [briefing build guide](docs/M4_DELIVERABLES.md#reproduce-the-briefing) explains how to regenerate slides from bundled evidence.
 
 | Path | Contents |
 |---|---|
-| `app.py`, `src/` | Dashboard, data preparation, market value, and forecast/dispatch models |
-| `src/finance/` | Annual project energy, revenue, and cash-flow model |
-| `scripts/`, `tests/` | Build and run commands, plus automated validation |
-| `notebooks/`, `reports/` | Executed market exploration, evidence, and briefing |
-| `docs/` | Requirements, source methods, and model cards |
-| `ROADMAP.md`, `PROGRESS_LOG.md` | Milestone tracker and validation history |
+| `app.py`, `src/` | Dashboard navigation, market data, forecasts, and dispatch |
+| `src/finance/` | Deterministic solar and solar-plus-storage cash flows |
+| `advisory/` | Codex workspace, role briefs, skills, public sources, and tools |
+| `scripts/`, `tests/` | Build commands and regression tests |
+| `notebooks/`, `reports/`, `docs/` | Analysis, public exhibits, and methods |
+
+[Roadmap](ROADMAP.md) · [Progress log](PROGRESS_LOG.md) · [Agent instructions](AGENTS.md)

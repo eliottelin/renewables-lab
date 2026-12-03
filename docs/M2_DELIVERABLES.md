@@ -12,17 +12,17 @@ Updated November 30, 2026. M2 covers historical capture values, benchmarks, regi
 ## Dashboard controls
 
 - **Technology** selects solar or wind. **Price hub** selects SP15, NP15 or ZP26 while holding CAISO-wide generation fixed.
-- **Date range** offers all twelve months, **Full year 2025**, and **Custom dates**. Separate **Start date (Pacific)** and **End date (Pacific)** controls are always editable; editing either switches to Custom dates. Both dates are inclusive and persist when other filters change. The initial view is June 1–30, 2025. The overview's horizontal axis is explicitly UTC to avoid browser-dependent local clock labels.
+- **Date range** offers months in the local cache, **All available**, **Full year 2025**, and **Custom dates**. Editing either Pacific date switches to Custom dates. Both dates are inclusive. The initial view is June 1–30, 2025. The overview uses UTC on the horizontal axis to distinguish repeated delivery hours.
 - **Explore the market → Market activity** shows energy per hourly interval (MWh), system load (MW), and day-ahead prices ($/MWh) on separate axes. Do not sum load MW into generation MWh.
-- **Capture values** shows headline export capture, signed-net sensitivity, flat-price benchmarks, dollar discounts and guarded ratios. Switch daily/monthly aggregation and download the displayed table as CSV.
-- **Regimes and sensitivity** diagnoses selected-window negative-price exposure, then provides clearly labeled full-2025 hub and high-output-day context. Those annual context displays do not change with the date filter; the selected-window exposure does.
+- **Capture value** shows headline export capture, signed-net sensitivity, flat-price benchmarks, dollar discounts and guarded ratios. Switch daily/monthly aggregation and download the displayed table as CSV.
+- **Prices & output** shows negative-price exposure for the selected dates alongside full-2025 hub and high-output-day comparisons.
 - Missing capture values are shown as unavailable, not zero. November has 719/721 identified complete generation hours, so its monthly ratio is unavailable. A partial calendar month selected through the controls is also unavailable in the monthly table, even if an exact selected-window card is valid.
 
 ## Deliverable map
 
 | Artifact | Location | Purpose |
 |---|---|---|
-| Local interactive dashboard | `app.py`; launcher `scripts/run_dashboard.py` | Cached, integrity-checked market overview and capture analysis with date/technology/hub controls |
+| Local interactive dashboard | `src/market_dashboard.py`, routed by `app.py` | Cached, integrity-checked market overview and capture analysis with date/technology/hub controls |
 | Standalone reading copy | `reports/m2_review.html` | Shareable HTML with six embedded figures and tables; no server needed |
 | Findings memo | `reports/M2_FINDINGS.md` | Four evidence-backed observations, external context, limitations and next research decision |
 | Static figures | `reports/figures/m2/01_monthly_capture.png` through `06_seasonal_capture.png` | Monthly prices/capture, hourly generation/load/price profiles, high-output association, negative exposure, hub sensitivity, seasonal capture |

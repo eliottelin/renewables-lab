@@ -262,7 +262,7 @@
 
 ### 2026-12-02 — Phase 1 checkpoint
 - Updated the README with the validated study result, dashboard entry point and cache-free briefing. The student requested the Phase 1 commit and directed the full dataset to be retained.
-- Verified all 14,627 raw and processed files against a local archive. The archived bytes and restore instructions are in [the data archive guide](docs/DATA_ARCHIVE.md). The original caches remain in place.
+- Verified all 14,627 raw and processed files against a local archive. The original caches remained in place at this checkpoint.
 - Ran `LOKY_MAX_CPU_COUNT=1 .venv/bin/python -m pytest -q` with the full cache. All 117 tests passed with 80 dependency deprecation warnings.
 - A staged-files-only checkout reproduced the M4 PDF and both CSVs byte for byte with the locked environment. Its tests passed with 80 passed and 37 cache-dependent checks skipped. The README documents the briefing renderer dependencies.
 - Agreed project valuation needs one-year, ten-year and lifetime annual capture-price scenarios. Phase 1 retains the next-day target. See the Phase 2 roadmap.
@@ -295,7 +295,7 @@
 - Renamed Predict tomorrow to Predict and added Tomorrow and Project years horizons. Tomorrow keeps the existing solar and wind forecast workflow. Project years charts the selected long-run solar capture scenario, with editable operating dates and signed custom price anchors.
 - Added a direct handoff into Project valuation. The selected scenario and timing prefill the project assumptions. Payback now includes an annual table of capture prices, merchant MWh, merchant and contract sales, and cumulative project cash.
 - Verified exact year-by-year agreement between the projection and payback for both the base scenario and a custom path starting at −$5/MWh. Checked merchant revenue against price times MWh, the CSV through the localhost agent API, and both screens in Chrome on the existing dashboard. Full suite passed with 133 tests and 80 existing dependency warnings. Both focused tests passed again after chart polish, with type and whitespace checks clean.
-- Updated the [dashboard guide](docs/DASHBOARD_GUIDE.md) and [valuation walkthrough](docs/P2_SOLAR_CASE.md#use-a-full-annual-price-projection).
+- Updated the [dashboard guide](docs/DASHBOARD_GUIDE.md) and [valuation walkthrough](docs/P2_SOLAR_CASE.md#forecast-project-years).
 
 ### 2026-12-02 — Separate next-year ML from project-year forecasts
 - Added **Predict next year** for the next Pacific calendar year's monthly SP15 solar capture prices. Compares fixed seasonal/trend Ridge with a same-month seasonal median. Uses available historical periods with at least 99% matched hourly coverage. Model fits use only data before each issue month. December 2 run used 37 eligible months and forecasts 2027 at $16.40/MWh for Ridge and $14.45 for the baseline. Two overlapping backtest windows provided 24 observations of forecast error, with MAE $5.43 and $6.03 respectively. The short archive makes this preliminary.
@@ -332,7 +332,7 @@
 - Verified the communication skill with the bundled skill validator, checked local links across the pilot, and ran nine investment and market scenario tests successfully.
 
 ### 2026-12-03 — Compact the data cache and flesh out the advisory toolkit
-- Reduced `data/` from 7.6 GiB to 3.9 GiB. The duplicate historical HRRR surface cache contained 11,184 files across 699 issue dates, totaling 3,902,215,254 bytes. All matched the verified local Phase 1 archive. Tested selective recovery at both ends of the date range and ran the dashboard suite with the duplicates staged before removing those copies. The archive, processed histories, and recent inputs remain available. [Storage and recovery guide](docs/DATA_ARCHIVE.md)
+- Reduced `data/` from 7.6 GiB to 3.9 GiB. The duplicate historical HRRR surface cache contained 11,184 files across 699 issue dates, totaling 3,902,215,254 bytes. All matched the verified local Phase 1 archive. Tested selective recovery at both ends of the date range and ran the dashboard suite with the duplicates staged before removing those copies. The archive, processed histories, and recent inputs were retained at this checkpoint.
 - Added the six-role chart, seven skills including MBB slides, and the public-data register. MBB slides draws on the supplied reference ZIP kept in `docs/references/`. [Advisory toolkit index](advisory/README.md)
 - Added the market and investment commands. The bundled and cached market briefs agreed on $22.77/MWh, an uncovered period returned an unavailable result, and the investment case and 25-year schedule round-tripped through the dashboard export format. Both commands use existing calculations.
 - Full suite passed with 152 tests and 80 existing warnings. Type checking, all seven skill validators, local links, and whitespace checks passed. The independent M1 baselines and automated agent handoffs remain for evaluation.
@@ -340,8 +340,13 @@
 ### 2026-12-03 — Review the Phase 2 and advisory pilot release
 - The student approved the toolkit setup and requested a GitHub commit. Marked the public workflow map, market and finance skills, and callable tools complete. The M1 baselines and orchestration evaluation remain open.
 - Reran `LOKY_MAX_CPU_COUNT=1 .venv/bin/python -m pytest -q` against the compacted cache. All 152 tests passed with 80 existing NumPy deprecation warnings. The slide skill validator passed using the bundled editable committee deck as the reference available in a clean checkout.
-- Confirmed Git ignores the local data archive, its checksum, and the original reference ZIP. The archive remains available for exact historical replay. [Archive guide](docs/DATA_ARCHIVE.md)
+- Confirmed Git ignores the local data archive, its checksum, and the original reference ZIP. The archive was retained at release.
 - Exported the staged files to a temporary directory with no working data cache. Both bundled advisory commands ran successfully, and all 15 focused advisory, investment, and Streamlit valuation tests passed. Git treats the generated PDF briefs as binary to preserve their bytes across checkouts.
+
+### 2026-12-03 — Repository cleanup and remove the recovery archive
+- With student approval, deleted the optional recovery tar and checksum, freeing 4,068,103,768 bytes. `data/` now occupies 148 MiB, including 111 MiB of raw working inputs and 37 MiB of processed data. Updated the README and [cache guide](docs/DATA_CACHE.md) to show which workflows need local data and the limit on exact raw weather rebuilds.
+- Moved market history out of `app.py` and project price projections into the long-horizon view. The market page now explains how to get its data when opened from a fresh checkout. Added focused refactor and verification practices to [AGENTS.md](AGENTS.md) from the two requested upstream references.
+- All 152 tests passed before and after the changes, with 80 existing warnings. Type checks and `git diff --check` passed. On a temporary Streamlit server, confirmed the $14.01/MWh June market handoff and the XGBoost monthly projection and annual payback handoff. A clean source snapshot also passed the market empty state, valuation entry point, and both advisory commands.
 
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID

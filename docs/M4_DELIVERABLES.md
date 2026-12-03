@@ -68,7 +68,7 @@ LOKY_MAX_CPU_COUNT=1 .venv-m4/bin/python scripts/build_m3_weather.py --stage all
 .venv-m4/bin/python scripts/build_m4.py
 ```
 
-All seven M2 data-output hashes and eight M3 model-output hashes matched. The M3 command reused the locked development results, rebuilt weather inputs and the final target from cached sources, refit the final-test models, and regenerated scores. Raw cache files and original retrieval timestamps are local and ignored by Git. A fresh download can reflect source revisions and cannot recreate the original acquisition timestamps. Retain the lock and the original cache when reproducing the historical evidence. See the [M2 guide](M2_DELIVERABLES.md) and [M3 weather guide](M3_WEATHER_DELIVERABLES.md) for inputs and acquisition commands.
+All seven M2 data-output hashes and eight M3 model-output hashes matched. The M3 command reused the locked development results, rebuilt inputs from the then-available raw cache, refit the test models, and regenerated scores. The original raw weather files have since been removed. The bundled evidence can still reproduce the briefing. A fresh download can reflect source revisions and carries new acquisition timestamps. See the [current cache guide](DATA_CACHE.md), [M2 guide](M2_DELIVERABLES.md), and [M3 weather guide](M3_WEATHER_DELIVERABLES.md).
 
 ## Data dictionary
 
@@ -96,4 +96,4 @@ See the [M2 data dictionary](M2_DATA_DICTIONARY.md), [M3 data dictionary](M3_DAT
 | 5 | Scenario and forecast implications rely on the results above. [Berkeley Lab Utility-Scale Solar 2026](https://emp.lbl.gov/utility-scale-solar) provides independent project-level context with its own valuation conventions. |
 | Design | The user-supplied local reference `docs/references/mbb-slides.zip` informed the alignment, white and charcoal layout, orange accent and short exhibit-led copy. |
 
-The project artifacts and demo are local. The repository currently has no Git remote configured.
+The source, briefing, and selected evidence are available in [the GitHub repository](https://github.com/eliottelin/renewables-lab).
