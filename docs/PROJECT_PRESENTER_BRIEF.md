@@ -1,64 +1,63 @@
-# Renewables Advisory Lab — presenter brief
+# Renewables Advisory Toolkit — presenter brief
 
-Use this with the [editable PowerPoint](../reports/project/renewables_advisory_lab.pptx) or [slide PDF](../reports/project/renewables_advisory_lab.pdf). Allow about six minutes for slides 1–9. Keep slide 10 open for questions about sources.
+Use this with the [editable PowerPoint](../reports/project/renewables_advisory_lab.pptx) or [slide PDF](../reports/project/renewables_advisory_lab.pdf). Present slides 1–8 in about five minutes. Use slide 9 for source questions.
 
 ## The 30-second version
 
-> I built a lab that takes California electricity-market data and turns it into a solar investment screen. First I measured what solar would earn at the hours it actually produces. Then I tested whether machine learning could forecast that price better, and the results were promising but mixed. I linked those prices to a project cash-flow model so you can see what changes payback and risk. The advisory pilot packages that analysis so someone else can rerun the case and check the evidence.
+> I built an advisory toolkit for renewable development. It gives Codex a set of analyst roles, reusable skills, public data references, and Python tools. You start with a brief, choose the expertise you need, and run the analysis. One of the tools predicts the price solar can capture in the market and feeds a price assumption into a project model for energy, cash flow, and payback. The toolkit saves the case and its evidence so another analyst can replay it and check the work.
 
 ## Speaking outline
 
-- **01 · Renewables Advisory Lab**
-  - **Start with the decision.** “If I’m evaluating a new solar project, what price is it likely to earn, and is that enough to cover the project’s costs?”
-  - **Introduce the path.** Measure market value, test forecasts, model the project, then make the work easy for another analyst to review.
+- **01 · An advisory toolkit for renewable development**
+  - **Lead with what you built.** A way for an analyst to take a renewables brief from question to a reviewed case. The package includes roles, skills, public data references and runnable tools.
+  - **Show how the two modeling tools connect.** One estimates the market price earned by solar output. The other uses a selected price along with project inputs to model the development case.
 
-- **02 · Solar earns the price of its hours**
-  - **Read the two charts together.** On November 30, the top chart shows what SP15 electricity cost each hour. The bars show when CAISO solar had electricity to sell. At noon it exported about 10,614 MWh at $21.66/MWh. At 7 p.m. there was zero solar export at $45.99/MWh.
-  - **Explain the two prices.** The flat price averages all 24 hours equally and comes to $36.28/MWh. Capture price gives more weight to hours with more exports and comes to $22.77/MWh. Think of it as total wholesale value divided by total MWh sold.
-  - **Connect to the project.** A developer can use the regional benchmark to screen market exposure, then refine it with the plant's expected hourly output and its settlement-node prices.
+- **02 · Inside the advisory workspace**
+  - **Open the folder.** Start at `advisory/AGENTS.md`. It tells Codex where to find the brief and how to route the work.
+  - **Explain three terms.** A role says who is responsible. A skill gives the method and checks. A tool runs a calculation. Find example briefs under `examples/` and the public-data register under `references/`.
 
-- **03 · Weather helped in the test**
-  - **Explain the comparison.** The simple forecast averages the latest eligible capture price, usually three days back, and the price seven days back. Weather XGBoost also uses published NOAA forecast inputs. Both are scored on the same 60 days.
-  - **Give the result and its limit.** The average miss was $8.54/MWh with weather and $10.86 for the simple forecast. Weather won in October and lost in November. The uncertainty range for the improvement includes zero, so keep the simple benchmark and collect more forward results.
+- **03 · Who owns the work**
+  - **Point to the analyst first.** The human analyst frames the decision and approves material changes. The case lead coordinates the work.
+  - **Follow the branches.** Market works on prices, finance on cash flow, development on permits and interconnection, and presentation on the final memo or deck. The independent reviewer checks the packet and sends findings to the lead.
+  - **Explain how it runs today.** These roles are reusable instructions an analyst can assign in Codex. A separate thread can review the saved evidence.
 
-- **04 · Match the horizon to the decision**
-  - **Tomorrow is for monitoring.** Choose solar or wind and see a next-day estimate using available inputs.
-  - **Next year is for a planning input.** Monthly Ridge ML and a seasonal baseline provide two estimates. The export-weighted annual number can feed year one of the valuation.
-  - **Project years are for testing an investment.** Compare Cambium scenarios, scenario-conditioned Ridge or XGBoost, and your own price assumptions. The monthly view gives a sense of seasonality. The valuation takes one price per operating year.
+- **04 · Seven skills guide the work**
+  - **Show how skills combine.** For a solar investment screen, use market analysis for the price basis, financial modeling for the case, permitting research for delivery risks, and investment diligence for the review.
+  - **Show how the work leaves the toolkit.** Analyst communication and MBB slides help turn the approved analysis into a clear deliverable. Create advisory capability helps add and test another skill, role, or tool.
 
-- **05 · From solar output to cash**
-  - **Follow the energy.** A 100 MW AC project produces about 229,424 MWh it can sell in year one after modeled curtailment. MW is how much power it can deliver at a moment. MWh is how much energy it delivers over time.
-  - **Follow the money.** The power purchase agreement (PPA) pays $40/MWh for 70% of exports for 15 years. The other 30% earns the assumed $20/MWh in year one. Together that's $7.80M in sales and $5.30M after fixed operating cost, before debt and taxes.
-  - **Set up the decision.** Cash has to recover $192M upfront. The yearly cash-flow schedule shows when, if ever, cumulative cash pays that back.
+- **05 · A brief becomes a reviewed case**
+  - **Use the public solar example.** Ask which inputs a developer should verify before deciding whether to advance a solar project. Give the lead the date, project assumptions and decision question.
+  - **Walk through the handoffs.** Assign the work, choose the price input, run the project model, then show the reviewer the assumptions and sources. If a grid-upgrade quote changes, record the evidence, get approval and rerun. Deliver the case, schedules and decision memo together.
 
-- **06 · The base case points to defer**
-  - **Translate the metrics.** Net present value (NPV) measures what future cash is worth upfront after subtracting the investment. The project is at −$147.43M using an 8% real hurdle. Debt coverage of 0.48× means that in the weakest year, about 48 cents are available for each dollar due on the loan.
-  - **Point to the lever.** The largest one-way downside is a 20% installed-cost increase, which cuts NPV by another $38.40M. Verify the actual equipment, construction and grid-upgrade quotes first. The modeled defer decision applies to these inputs.
+- **06 · Tools that do the analysis**
+  - **Show the interactive tools.** Use Streamlit to explore market history, compare capture-price forecasts, and run a solar or solar-plus-storage case.
+  - **Show the repeatable commands.** `market_brief` calculates a dated benchmark. `forecast_brief` identifies the live model and historical leader. `replay_case` reruns the valuation from saved inputs.
+  - **Point to the source register.** It lists CAISO and NOAA for market and weather inputs, Berkeley Lab and Cambium for benchmarks and scenarios, and sources to consult for permits or interconnection.
+  - **Show the market-data connection.** In a trusted Codex session started from the advisory folder, sign in to Grid Status. An analyst can then look up a market series and record its original publisher and date in the case. [Setup](../advisory/README.md#grid-status-mcp)
+  - **Explain how the model is evaluated.** The comparison tests dated CAISO outage reports, EIA outlooks, and planned California solar additions on matched forecast dates. The separate net-load test collects forecasts that can be verified by the original cutoff. [Forecast expansion](FORECAST_EXPANSION.md)
+  - **Show how the toolkit tests uncertainty.** It checks how often actual prices fall inside the forecast range and replays solar-only battery schedules across hourly price and generation scenarios. [F4 experiment](FORECAST_EXPANSION.md#f4--forecast-ranges-and-storage-decisions)
+  - **Compare the leading forecasts.** Predict runs the CNN/XGBoost blend experimentally alongside daily weather XGBoost. The blend had the lowest error in the offline replay. Open the dashboard for an hourly example. [F5 comparison](FORECAST_EXPANSION.md#f5-model-comparison-extension)
 
-- **07 · Storage adds cash and upfront cost**
-  - **Explain why a battery might help.** It moves a portion of uncontracted solar output from lower-value hours to higher-value hours. The example charges 17,207 MWh and sells 14,626 MWh after losses.
-  - **Compare the two effects.** The battery provides $0.41M more first-year operating cash and adds $20M of installed cost. At the entered spread and cost, it lowers project NPV by $16.70M. Actual storage diligence would use hourly dispatch and check any additional revenue the project can earn.
+- **07 · From a price forecast to project cash flow**
+  - **Define capture price in one sentence.** It averages electricity prices, giving more weight to hours when solar exports more energy. The lab pairs CAISO-wide solar output with SP15 hub prices for a regional benchmark.
+  - **Explain the handoff.** The analyst can send the annual next-year estimate into year one, or use an annual project-year scenario. Multiply the merchant price by uncontracted MWh, add contract sales, and combine that with costs and financing to calculate cash flow and payback.
+  - **Use the one result.** Over 60 scored next-day forecasts, the weather XGBoost model missed by $8.54/MWh on average versus $10.94/MWh for past-values XGBoost. Weather helped in this short test. The project-year paths are for scenario analysis.
+  - **Distinguish the F5 replay.** The CNN/XGBoost blend ranked first on 333 scored days at $6.36/MWh. Daily weather XGBoost remains the live benchmark. In the optional dashboard demo, move the training sliders to explain how the two models reach different forecasts that the blend averages. [Training replay](FORECAST_EXPANSION.md#watch-the-models-learn)
 
-- **08 · A case the next analyst can replay**
-  - **Walk through one handoff.** Give Codex the public brief, use the market or finance skill, and replay the case with the Python tool. It recomputes the same outputs you see in the dashboard and records them as a case JSON, CSVs and a memo.
-  - **Explain what the reviewer checks.** Tie important numbers to the cash-flow table and sources. If an input changes, rerun the model and explain the effect. The pilot still needs the manual and general-purpose AI comparisons to measure time saved and quality.
+- **08 · Start with one brief**
+  - **Demo the replay.** Open [the public example](../advisory/examples/briefs.md#california-investment-screen). From the repo root and with the virtual environment active, run `python -m advisory.tools.replay_case --example --output-dir /tmp/advisory-demo`. Use a new directory for each run.
+  - **Show what someone can check.** Open `investment_case.json` beside `investment_cash_flows.csv`. Point to the input, the year it affects, and the memo that explains the case. Ask which assumption the listener would verify before using the memo.
 
-- **09 · What would make this case investable?**
-  - **Show the link in the dashboard.** Open **Explore the market → Solar → SP15 → June 2025**. Contrast $14.01/MWh capture with $27.53/MWh flat. Choose **Use capture price in valuation**, run the case and open **Payback**. Show the cash effect of the imported year-one price or a different installed cost.
-  - **Keep the cases straight.** The demo imports $14.01/MWh. The deck's base case starts at $20/MWh. To show the base case on a clean checkout, open **Project valuation → Start investment case**, choose **Base** and **Partial PPA**, then run it.
-  - **Close with one question.** “Which input would you verify first before deciding whether to invest?” Follow up by asking what evidence would change their answer.
-
-- **10 · Sources and methods**
-  - **Use as backup.** The links go to the source data, the test results, the case assumptions and the pilot files.
+- **09 · Sources and materials**
+  - **Keep as backup.** The links lead to the toolkit, data register, model evidence and case instructions.
 
 ## Likely questions
 
 | If someone asks | Short answer |
 |---|---|
-| Can capture price be negative? | Yes. If enough solar is exported during negative-price hours, the weighted average can be negative. April 2025 in the lab is −$4.55/MWh. Separate contracts or credits can change a real plant's total receipts. |
-| Did machine learning work? | The weather model improved the pooled score in the 60-day test. The month-to-month result and uncertainty leave the simple forecast as a useful benchmark. |
-| What does the software actually do? | It carries a selected price assumption into a 20–30-year cash-flow schedule. You can change the contract, cost or battery assumptions and see what happens to payback and risk. |
-| Why is the sample project so far from paying back? | In this scenario, the cash from selling energy is small relative to the installed cost. Net yield per MW, offtake and installed cost are worth checking. The simplified case excludes credits and other potential revenue streams, so add project-specific evidence before drawing a real investment conclusion. |
-| What is the AI doing in Phase 3? | It helps organize the brief, sources and review. Python calculates the investment results. Measuring whether the toolkit improves the analyst's work is the next experiment. |
+| What makes the toolkit useful to an analyst? | It gives you a starting process, executable tools and a trail from each conclusion back to the source and case inputs. You can pick up someone else's work and rerun it. |
+| What does Codex do versus Python? | Codex organizes the brief, finds relevant methods and drafts the explanation. Python runs the numerical model. The human analyst approves the important assumptions and reviews the result. |
+| How does a forecast affect payback? | A higher merchant capture price raises the revenue from uncontracted sales at the same export volume. That changes the cash available to recover the installed cost. Contracts, costs and delivery assumptions also matter. |
+| What has been validated? | The forecasting and financial tools run, and the same investment case can be replayed from its saved inputs. The comparison of analyst time and output quality with and without the toolkit is a planned pilot evaluation. |
 
-For the demo controls, see the [dashboard guide](DASHBOARD_GUIDE.md). For the two public cases, see the [advisory examples](../advisory/examples/briefs.md).
+To show the price handoff live, open **Try a model → Predict → Forecast project years**, select a scenario, and use **Use price path in valuation**. Show that the price path becomes an input in the case assumptions before discussing outputs. [Dashboard guide](DASHBOARD_GUIDE.md)

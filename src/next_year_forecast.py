@@ -14,8 +14,9 @@ from src.m2_analysis import load_built
 
 
 RIDGE = "Ridge ML"
+XGBOOST = "XGBoost"
 BASELINE = "Seasonal baseline"
-MODELS = (RIDGE, BASELINE)
+MODELS = (RIDGE, XGBOOST, BASELINE)
 MIN_TRAIN_MONTHS = 18
 MIN_COVERAGE = 0.99
 
@@ -60,6 +61,7 @@ def features(months: pd.PeriodIndex, origin: pd.Period) -> np.ndarray:
 
 def predict_at(history: pd.DataFrame, origin: pd.Period, target: pd.PeriodIndex) -> pd.DataFrame:
     from sklearn.linear_model import Ridge
+    from xgboost import XGBRegressor
 
     if (target < origin).any():
         raise ValueError("Forecast months must be on or after the issue month.")
@@ -69,9 +71,17 @@ def predict_at(history: pd.DataFrame, origin: pd.Period, target: pd.PeriodIndex)
     actual = train.capture_price
     seasonal = actual.groupby(actual.index.month).median()
     baseline = seasonal.reindex([month.month for month in target]).fillna(actual.median()).to_numpy()
-    fit = Ridge(alpha=4.0)
-    fit.fit(features(train.index, origin), actual)
-    return pd.DataFrame({RIDGE: fit.predict(features(target, origin)), BASELINE: baseline}, index=target)
+    train_features = features(train.index, origin)
+    target_features = features(target, origin)
+    ridge = Ridge(alpha=4.0).fit(train_features, actual)
+    # Fix the shallow booster settings before scoring the available backtest windows.
+    booster = XGBRegressor(
+        n_estimators=48, max_depth=2, min_child_weight=2, learning_rate=.05,
+        reg_lambda=5, objective="reg:squarederror", tree_method="hist", random_state=2025, n_jobs=1,
+    ).fit(train_features, actual)
+    return pd.DataFrame({
+        RIDGE: ridge.predict(target_features), XGBOOST: booster.predict(target_features), BASELINE: baseline,
+    }, index=target)
 
 
 @dataclass(frozen=True)
@@ -81,6 +91,12 @@ class NextYearForecast:
     history: pd.DataFrame
     backtest: pd.DataFrame
     lead_months: int
+
+
+def monthly_backtest_mae(backtest: pd.DataFrame) -> pd.Series:
+    """Rank by the mean absolute error over the same scored months for every model."""
+    errors = backtest[list(MODELS)].sub(backtest.observed, axis=0).abs()
+    return errors.mean().sort_values(kind="stable")
 
 
 def next_year_forecast(history: pd.DataFrame, as_of: date) -> NextYearForecast:

@@ -210,6 +210,7 @@ def test_long_run_ml_option_runs_model_and_passes_the_fitted_path_to_payback():
     app.button(key="long_run_ml_run").click().run()
     assert not app.exception and not app.warning
     projected = app.dataframe[0].value
+    assert any("Ridge ML had the lowest MAE" in item.value for item in app.caption)
     assert projected["Capture price ($/MWh)"].iloc[0] == pytest.approx(22.95, abs=.01)
     assert projected["Cambium benchmark ($/MWh)"].iloc[0] == pytest.approx(23.91, abs=.01)
     assert "XGBoost ($/MWh)" in projected

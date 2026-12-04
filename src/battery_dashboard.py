@@ -6,10 +6,14 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from src import f5_results
 from src.battery import Battery, FORECAST, simulate, summarize
 from src.caiso_pipeline import TZ
 from src.dashboard_data import source_paths
 from src.wind_forecast import load_hours
+
+
+PAST_PRICES = 'past_prices'
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
@@ -17,22 +21,71 @@ def prices(root, fingerprint):
     return load_hours(root).lmp_usd_per_mwh
 
 
+@st.cache_data(show_spinner=False, max_entries=4)
+def replay_models(root: Path, fingerprint: int) -> tuple[date, date, dict[str, float]]:
+    summary = f5_results.load_summary(root)
+    scores = summary['periods']['jan_nov']['hourly_scores']
+    ranked = {row['model']: float(row['price_mae_usd_per_mwh'])
+              for row in sorted(scores, key=lambda row: row['price_mae_usd_per_mwh'])}
+    first = date.fromisoformat(summary['first_delivery_date'])
+    last = date.fromisoformat(summary['last_delivery_date'])
+    return first, last, ranked
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def replay_prices(path: Path, model: str, fingerprint: int) -> tuple[pd.Series, pd.Series]:
+    hourly = pd.read_parquet(path, columns=['interval_start_utc', 'actual_price', 'predicted_price'],
+                             filters=[('model', '==', model)]).set_index('interval_start_utc')
+    return hourly['actual_price'], hourly['predicted_price']
+
+
 def render(root):
     st.subheader('Battery energy arbitrage')
     st.caption('Standalone grid charging at historical SP15 day-ahead prices.')
+    root = Path(root)
+    sources = source_paths(root)
+    archive = root / f5_results.FOLDER / 'hourly_predictions.parquet'
+    model = PAST_PRICES
+    forecast_name = FORECAST
+    replay_bounds = None
+    if archive.is_file():
+        try:
+            summary = archive.with_name('summary.json')
+            first, last, scores = replay_models(root, summary.stat().st_mtime_ns)
+            labels = {name: f'{f5_results.LABELS[name]} (F5 replay)' for name in scores}
+        except (OSError, ValueError, KeyError) as exc:
+            st.caption(f'Saved F5 hourly forecasts are unavailable. {exc}')
+        else:
+            options = [*scores, PAST_PRICES]
+            labels[PAST_PRICES] = 'Past hourly prices (D−3/D−7)'
+            model = st.selectbox('Dispatch price forecast', options, format_func=labels.__getitem__,
+                                 key='bess_forecast_model') or PAST_PRICES
+            if model != PAST_PRICES:
+                replay_bounds = (first, last)
+                forecast_name = labels[model]
+                st.caption(f'Historical replay · {first:%b %d, %Y} to {last:%b %d, %Y} · '
+                           f'${scores[model]:.3f}/MWh hourly SP15 MAE on the common F5 sample.')
+            else:
+                st.caption('F5 replay choices are ordered by hourly SP15 price error.')
     try:
-        root = Path(root)
-        fingerprint = tuple((str(path), path.stat().st_mtime_ns) for path in source_paths(root))
-        history = prices(str(root), fingerprint)
+        forecast_prices = None
+        if replay_bounds is not None:
+            first, last = replay_bounds
+            history, forecast_prices = replay_prices(archive, model, archive.stat().st_mtime_ns)
+        else:
+            fingerprint = tuple((str(path), path.stat().st_mtime_ns) for path in sources)
+            history = prices(str(root), fingerprint)
+            first = history.index.min().tz_convert(TZ).date()
+            last = history.index.max().tz_convert(TZ).date()
     except (OSError, ValueError, KeyError) as exc:
-        st.error(f'Unable to load SP15 history. {exc}')
+        st.error(f'Unable to load SP15 prices. {exc}')
         return
-    first = history.index.min().tz_convert(TZ).date()
-    last = history.index.max().tz_convert(TZ).date()
+    replay = replay_bounds is not None
     with st.form('battery_scenario'):
         a, b = st.columns(2)
-        day = a.date_input('Start date (Pacific)', max(first, min(date(2025, 6, 1), last)),
-                           min_value=first, max_value=last, key='bess_start')
+        default_day = first if replay else max(first, min(date(2025, 6, 1), last))
+        day = a.date_input('Start date (Pacific)', default_day, min_value=first, max_value=last,
+                           key='bess_f5_start' if replay else 'bess_start')
         count = b.number_input('Delivery days', 1, 31, 7, key='bess_days')
         a, b, c = st.columns(3)
         power = a.number_input('Power limit (MW)', 1, 1000, 20, key='bess_power')
@@ -53,7 +106,9 @@ def render(root):
         try:
             battery = Battery(power, power*duration, efficiency/100, cycles, wear)
             with st.spinner('Comparing the battery schedules…'):
-                plan, skipped = simulate(history, day, count, battery, spread)
+                plan, skipped = simulate(history, day, count, battery, spread, forecast_prices=forecast_prices)
+            if replay:
+                plan.loc[plan.strategy.eq(FORECAST), 'strategy'] = forecast_name
             st.session_state['battery_result'] = (plan, skipped, battery, spread)
         except (ValueError, RuntimeError) as exc:
             st.warning(str(exc))
@@ -63,6 +118,8 @@ def render(root):
         return
     plan, skipped, battery, spread = saved
     totals = summarize(plan)
+    if forecast_name not in totals.index:
+        return
     dates = sorted(plan.delivery_date.unique())
     st.caption(f'{dates[0]} to {dates[-1]} · {len(dates)} scored days · '
                f'{battery.power_mw:g} MW / {battery.energy_mwh:g} MWh stored · '
@@ -82,7 +139,8 @@ def render(root):
         }).round(2), alt='Charge, discharge and margin by schedule')
         st.download_button('Download hourly schedules', plan.to_csv(index=False), 'battery_dispatch.csv', 'text/csv')
     a, b = st.columns(2)
-    strategy = a.selectbox('Dispatch to inspect', list(totals.index), index=list(totals.index).index(FORECAST), key='bess_strategy')
+    strategy = a.selectbox('Dispatch to inspect', list(totals.index), index=list(totals.index).index(forecast_name),
+                           key='bess_strategy')
     selected = b.selectbox('Delivery day', dates, key='bess_detail_day')
     hourly = plan.loc[plan.strategy.eq(strategy) & plan.delivery_date.eq(selected)].copy()
     hourly.index = hourly.interval_start_utc.dt.tz_convert(TZ).dt.strftime('%H:%M %Z')
@@ -98,7 +156,11 @@ def render(root):
     }), y_label='$/MWh', alt='Forecast and settlement prices for the battery schedule')
     with st.expander('How dispatch works'):
         st.write('Fixed hours charges from 10 a.m. to 4 p.m. and discharges from 5 p.m. to 11 p.m. '
-                 'Predicted prices uses matching hours from three and seven days earlier. '
                  'Perfect foresight plans with the recorded settlement-price series.')
+        if replay:
+            st.write('F5 replay schedules dispatch with saved hourly forecasts and settles against the observed SP15 '
+                     'series at matching UTC hours. The spread control scales deviations from each series’ daily mean.')
+        else:
+            st.write('Predicted prices uses matching hours from three and seven days earlier.')
         st.write('Each schedule starts and ends the day empty. Power, stored energy, efficiency and cycles '
                  'constrain dispatch. This energy-only screen excludes capex, capacity payments and ancillary services.')

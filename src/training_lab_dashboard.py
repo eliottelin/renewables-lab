@@ -58,7 +58,7 @@ def show_comparison(result, technology):
         st.download_button('Download predictions', predictions.to_csv(), 'forecast_comparison.csv', 'text/csv')
 
 
-def show_learning_curve(lab, frame, draft, maximum, result):
+def show_learning_curve(lab, frame, draft, maximum, result, root, technology):
     st.markdown('**Does more training history help?**')
     if st.button('Compare training sizes', key='guided_learning_curve'):
         progress = st.progress(0., text='Fitting several history lengths…')
@@ -66,8 +66,9 @@ def show_learning_curve(lab, frame, draft, maximum, result):
             result['curve'] = lab.compare_training_sizes(
                 frame, *draft['dates'], draft['models'], draft['days'], maximum,
                 lambda fraction, label: progress.progress(fraction, text=f'Finished {label}'),
+                root=root, technology=technology,
             )
-        except ValueError as exc:
+        except (OSError, ValueError, RuntimeError, ImportError) as exc:
             st.warning(str(exc))
         finally:
             progress.empty()
@@ -119,11 +120,13 @@ def render(root):
     live = ui_module('src.live_forecast')
     tomorrow = mode == PREDICT
     wind = ui_module('src.wind_forecast') if technology == 'Wind' else None
-    model_options = list(wind.MODELS) if wind else list(lab.MODEL_NAMES)
+    names = wind.WIND_MODEL_NAMES if wind else lab.MODEL_NAMES
+    model_options = list(wind.ranked_wind_models(root)) if wind else list(lab.MODEL_NAMES)
+    preferred = model_options[0]
     state_key = 'guided_tomorrow' if tomorrow else 'guided_compare'
     if wind:
         state_key += '_wind'
-    default_models = ('daily_xgb_control',) if tomorrow else ('daily_xgb_control', 'daily_ridge_control')
+    default_models = (preferred,) if wind else ('cnn_daily_blend', 'daily_xgb_weather')
     draft = st.session_state.setdefault(state_key, {'step': 1, 'models': default_models})
     step = draft['step']
     total = 2 if tomorrow else 3
@@ -134,8 +137,10 @@ def render(root):
             st.caption(f'Step 1 of {total} · Includes a simple forecast as a benchmark.')
             if wind:
                 st.caption('Wind models use past wind exports and prices.')
+            else:
+                st.caption('The CNN + XGBoost blend led the solar replay. It uses issued weather and runs as an experimental forecast.')
             models = st.pills('Models', model_options, selection_mode='multi',
-                              default=list(draft['models']), format_func=lab.MODEL_NAMES.get,
+                              default=list(draft['models']), format_func=names.__getitem__,
                               key=f'{state_key}_models')
             if st.button('Continue', key=f'{state_key}_next_models', type='primary', disabled=not models):
                 draft.update(step=2, models=tuple(models))
@@ -143,9 +148,16 @@ def render(root):
                 st.rerun()
         return
 
-    st.caption(' · '.join(lab.MODEL_NAMES[name] for name in draft['models']))
+    st.caption(' · '.join(names[name] for name in draft['models']))
+    split_models = ('daily_xgb_control',) if wind else draft['models']
     try:
         frame = historical_data(root, technology)
+        if not wind and not tomorrow and any(name in lab.SOLAR_ADVANCED for name in draft['models']):
+            from src.f5_results import load_summary
+
+            # The advanced historical refit uses the issued hourly weather archive.
+            archive_end = load_summary(Path(root))['last_delivery_date']
+            frame = frame.loc[:archive_end]
     except (OSError, ValueError, KeyError, ImportError) as exc:
         st.error(f'Forecast data could not be loaded. {exc}')
         return
@@ -153,7 +165,7 @@ def render(root):
         day, _, _ = live.forecast_clock(pd.Timestamp.now(tz='UTC'))
         start = end = day.date()
     else:
-        available = lab.comparison_dates(frame, draft['models'])
+        available = lab.comparison_dates(frame, split_models)
         if available.empty:
             st.caption('No cached dates have enough earlier history for these models.')
             if st.button('Back to models', key='no_dates_back'):
@@ -183,11 +195,11 @@ def render(root):
         start, end = draft['dates']
 
     cutoff = lab.delivery_day(start) - pd.DateOffset(days=3)
-    history = lab.common_training_history(frame, cutoff, draft['models'])
+    history = lab.common_training_history(frame, cutoff, split_models)
     if tomorrow:
         # The live fetch may extend the cached tail. Allow the full archive span.
         history = frame.loc[(frame.index <= cutoff) & frame.actual.notna()]
-        if lab.needs_weather(draft['models']):
+        if lab.needs_weather(split_models):
             st.caption('Weather models check both HRRR feeds for the original forecast run.')
     maximum = max(lab.MIN_TRAINING_DAYS, (cutoff - history.index[0]).days + 1) if len(history) else lab.MIN_TRAINING_DAYS
     minimum = lab.MIN_TRAINING_DAYS
@@ -196,7 +208,8 @@ def render(root):
     with st.container(border=True):
         st.subheader('Choose training history')
         st.caption(f'Step {total} of {total} · ' + (f'Tomorrow is {start:%b %d, %Y} in Pacific time.' if tomorrow else f'Evaluation {start:%b %d, %Y} to {end:%b %d, %Y}.'))
-        default_days = min(maximum, max(minimum, draft.get('days', 365)))
+        default_history = 730 if preferred in draft['models'] else 365
+        default_days = min(maximum, max(minimum, draft.get('days', default_history)))
         if maximum > minimum:
             days = st.slider('Calendar days of training history', minimum, maximum, default_days,
                              key=f'{state_key}_history_{start}_{"_".join(draft["models"])}')
@@ -215,9 +228,9 @@ def render(root):
         issue = None
         if not tomorrow:
             try:
-                train, evaluation = lab.comparison_split(frame, start, end, draft['models'], days)
+                train, evaluation = lab.comparison_split(frame, start, end, split_models, days)
                 st.caption(f'{len(train):,} usable training days · {len(evaluation):,} common evaluation days · No overlapping dates.')
-                if lab.needs_weather(draft['models']):
+                if lab.needs_weather(split_models):
                     st.caption('All models use the same dates with complete weather coverage.')
             except ValueError as exc:
                 issue = str(exc)
@@ -247,6 +260,7 @@ def render(root):
                     predictions, scores = lab.compare_range(
                         frame, start, end, draft['models'], days,
                         lambda fraction, name: progress.progress(fraction, text=f'Finished {name}'),
+                        root=root, technology=technology,
                     )
                 finally:
                     progress.empty()
@@ -275,4 +289,4 @@ def render(root):
     else:
         show_comparison(result, technology)
         if minimum < maximum:
-            show_learning_curve(lab, frame, draft, maximum, result)
+            show_learning_curve(lab, frame, draft, maximum, result, root, technology)

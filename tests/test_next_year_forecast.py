@@ -31,10 +31,14 @@ def test_past_only_training_and_year_aggregation():
     issue = pd.Period("2025-12", freq="M")
     target = pd.period_range("2026-01", periods=12, freq="M")
     before = predict_at(history, issue, target)
+    assert before.columns.tolist() == ["Ridge ML", "XGBoost", "Seasonal baseline"]
+    assert np.isfinite(before["XGBoost"]).all()
     history.loc[history.index >= issue, "capture_price"] = 1_000_000
     assert predict_at(history, issue, target).equals(before)
     result = next_year_forecast(history, date(2025, 12, 2))
     assert result.prices[list(MODELS)].equals(before)
+    assert not result.backtest.empty
+    assert result.backtest[[*MODELS, "observed"]].notna().all().all()
     assert result.prices["Solar export weight"].sum() == pytest.approx(1)
     for model in MODELS:
         assert result.annual_price[model] == pytest.approx((before[model] * result.prices["Solar export weight"]).sum())

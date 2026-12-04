@@ -14,14 +14,14 @@ pytestmark=pytest.mark.skipif(not (ROOT/'data/processed/m2_2025/analysis_manifes
 
 def dashboard(view='Explore the market'):
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=60)
-    app.session_state['dashboard_view'] = view
-    app.run()
-    assert not app.exception
+    switch_view(app, view)
     return app
 
 
 def switch_view(app, view):
     app.session_state['dashboard_view'] = view
+    if view == 'Forecast results':
+        app.session_state['solar_results_view'] = 'weather'
     app.run()
     assert not app.exception
 
@@ -60,7 +60,7 @@ def test_tomorrow_forecast_waits_for_run_and_uses_chosen_settings(monkeypatch):
     assert not calls
     app.button(key='guided_run').click().run()
     assert not app.exception
-    assert calls == [(('daily_xgb_control',), 500)]
+    assert calls == [(('cnn_daily_blend', 'daily_xgb_weather'), 500)]
     assert app.dataframe[0].value['Forecast ($/MWh)'].tolist() == [20.5]
 
 
@@ -71,7 +71,8 @@ def test_default_june_capture_and_negative_price_policy():
     assert metric(app,'Generation/price hours')=='720/720'
 
 
-def test_next_year_forecast_run_and_valuation_handoff():
+@pytest.mark.parametrize('method', ['Ridge ML', 'XGBoost'])
+def test_next_year_forecast_run_and_valuation_handoff(method):
     app = dashboard('Try a model')
     app.session_state['forecast_path'] = 'Predict'
     app.session_state['forecast_horizon'] = 'Predict next year'
@@ -80,17 +81,21 @@ def test_next_year_forecast_run_and_valuation_handoff():
     app.button(key='next_year_run').click().run()
     assert not app.exception and not app.warning
     summary = app.dataframe[0].value
-    assert summary['Method'].tolist() == ['Ridge ML', 'Seasonal baseline']
+    assert set(summary['Method']) == {'Ridge ML', 'XGBoost', 'Seasonal baseline'}
+    assert summary['Backtest MAE ($/MWh)'].dropna().is_monotonic_increasing
+    assert app.segmented_control(key='next_year_valuation_model').value == summary.at[0, 'Method']
     assert len(app.dataframe[1].value) == 12
-    selected = round(summary['Annual capture ($/MWh)'].iloc[0], 2)
+    assert 'XGBoost' in app.dataframe[1].value.columns
+    selected = round(summary.set_index('Method').at[method, 'Annual capture ($/MWh)'], 2)
     year = int(app.dataframe[1].value['Month'].iloc[0][:4])
+    app.segmented_control(key='next_year_valuation_model').set_value(method).run()
     app.button(key='next_year_open_valuation').click().run()
     assert app.session_state['dashboard_view'] == 'Project valuation'
     assert app.number_input(key='valuation_first_price').value == selected
     assert app.number_input(key='valuation_first_year').value == year
     app.button(key='valuation_run').click().run()
     assert not app.exception
-    assert any('Ridge ML + custom path' in item.value for item in app.caption)
+    assert any(f'{method} + custom path' in item.value for item in app.caption)
 
 
 @pytest.mark.parametrize(
@@ -302,7 +307,10 @@ def test_updated_weather_replay_runs_and_matches_saved_forecast():
 
 def test_guided_comparison_waits_for_run_and_hides_stale_results():
     app = dashboard('Try a model')
-    forecast_path(app, 'Compare forecasts', 'guided_compare')
+    app.session_state['forecast_path'] = 'Compare forecasts'
+    app.run()
+    app.get('pills')[0].set_value(['daily_xgb_control', 'daily_ridge_control']).run()
+    app.button(key='guided_compare_next_models').click().run()
     assert not app.slider
     app.date_input[0].set_value((date(2024, 6, 15), date(2024, 6, 21))).run()
     app.button(key='guided_next_dates').click().run()
@@ -388,6 +396,9 @@ def test_wind_selection_uses_wind_features_and_hides_solar_weather_choices():
 
 def test_battery_scenario_default_values_and_sensitivity_form():
     app = dashboard('Battery scenarios')
+    forecast = app.selectbox(key='bess_forecast_model')
+    assert forecast.value == 'hourly_transformer'
+    forecast.set_value('past_prices').run()
     next(b for b in app.button if b.label == 'Run battery scenario').click().run()
     assert not app.exception
     assert metric(app, 'Fixed hours') == '$11,460'

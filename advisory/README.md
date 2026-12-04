@@ -48,13 +48,34 @@ Run these from the repository root with the project virtual environment.
 ```sh
 .venv/bin/python -m advisory.tools.market_brief --example
 .venv/bin/python -m advisory.tools.market_brief --start 2026-11-30 --end 2026-12-01
+.venv/bin/python -m advisory.tools.forecast_brief --date 2026-11-30
+.venv/bin/python -m advisory.tools.forecast_brief --live
+.venv/bin/python -m advisory.tools.forecast_brief --technology wind --live
+.venv/bin/python -m advisory.tools.forecast_horizons next-year
+.venv/bin/python -m advisory.tools.forecast_horizons project-years --price-source ml
 .venv/bin/python -m advisory.tools.replay_case --example
 .venv/bin/python -m advisory.tools.replay_case --case path/to/investment_case.json --verify
 ```
 
 `market_brief` prints JSON with period coverage, time-weighted and capture prices, and input provenance. A missing input appears as a coverage gap and an unavailable result as `null`. `replay_case` recomputes the dashboard's export through the same valuation engine. Add `--output-dir` with a new directory to save the assumptions and returns, annual cash flows, sensitivities, and decision memo.
 
+`forecast_brief` uses the same fitters as Streamlit. For solar, `--live` runs the experimental CNN/XGBoost blend alongside the weather XGBoost reference. It identifies the past-values fallback if issued weather is unavailable. For wind, `--technology wind --live` fits Ridge by default based on the separate wind replay. Use `--model` to choose another supported model and `--training-days` to set the history window. Use `--date YYYY-MM-DD` to read a saved replay. PyTorch is required for the CNN options. [Forecast models and cutoffs](../docs/FORECAST_EXPANSION.md#run-the-models-in-predict)
+
+`forecast_horizons` runs the dashboard's monthly next-year forecast or its solar project-year scenarios. The next-year command selects the lowest-error model on the available monthly backtest. The project-year command uses the Cambium scenario by default and offers the long-run ML model through `--price-source ml`.
+
 Existing tools also support [CAISO acquisition and offline dataset rebuilds](../scripts/build_dataset.py), [Cambium scenario rebuilds](../scripts/build_project_scenarios.py), and an [editable committee deck for the default case](../scripts/build_investment_briefing.py).
+
+The [forecast input audit and backtest](../docs/FORECAST_EXPANSION.md) check whether public CAISO forecasts arrived by 08:00 Pacific and compare XGBoost with and without net load once enough dates have verified forecasts and observed capture prices.
+
+## Grid Status MCP
+
+Start Codex in `advisory/` to load the [project MCP configuration](.codex/config.toml). Codex applies it when the Renewables repository is trusted. Review and approve the trust prompt if you want Codex to load its project settings, hooks and policies. Then authenticate Grid Status. For terminal sign-in, this command supplies the endpoint explicitly to `mcp login`.
+
+```sh
+codex mcp login gridstatus -c 'mcp_servers.gridstatus.url="https://api.gridstatus.io/mcp"'
+```
+
+The market analyst can use Grid Status for dated market lookups and cross-checks. Record the original publisher, market or hub, interval, unit and access time in the case. For a forecast backtest, also verify the publication time and version of each input. The connection uses the dataset access on your Grid Status account. [Grid Status setup](https://docs.gridstatus.io/developers/ai-agents/mcp-server) · [Codex configuration scope](https://learn.chatgpt.com/docs/config-file/config-basic)
 
 ## Evidence and examples
 

@@ -1,10 +1,8 @@
 # Progress Log
 
 **Last updated:** 2026-12-03
-**Current working scope:** P3-M1 workflow and evaluation design
-**Phase:** 3 — Agentic Renewables Advisory Workflow
-**Current milestone:** M1 — Workflow and evaluation design
-**Status:** Phase 2 core deliverables reviewed. Phase 3 is in brainstorming.
+**Current working scope:** F5 — Multi-horizon neural forecast
+**Status:** The expanded F5 comparison and runnable model integration are pending student review. The experimental solar blend runs alongside daily weather XGBoost. Regional gas, CAISO imports, and the F2 net-load comparison still need cutoff-verified history.
 
 ## Entries
 
@@ -352,6 +350,74 @@
 - Committed the repository cleanup as `0c25f1f`. Built a ten-slide overview from bundled market/forecast evidence and the same deterministic investment case used by the dashboard and advisory tool. [Editable slides](reports/project/renewables_advisory_lab.pptx) · [PDF](reports/project/renewables_advisory_lab.pdf) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
 - Verified the slides against the case results and visually reviewed all PDF pages. Checked the PowerPoint's editable elements, speaker notes and slide titles, and verified 11 clickable source links in each format. Rebuilt from a clean source snapshot and matched all PDF bytes and PowerPoint package contents. All 152 tests passed with 80 existing warnings. Type checking and whitespace checks passed.
 - The overview shows the advisory toolkit as a pilot. The manual and general-purpose LLM comparisons remain open.
+
+### 2026-12-03 — Compare XGBoost for next-year solar capture
+- Added a fixed, shallow XGBoost model to **Predict next year** alongside Ridge and the seasonal median. The models use the same eligible history, and the two ML models use the same calendar and trend features. The comparison runs on request and exports all three monthly paths. The chosen export-weighted annual price can prefill year one in valuation. [Method and interpretation](docs/P2_SOLAR_CASE.md#predict-next-year)
+- Using 37 eligible months, the 2027 estimates were $16.40/MWh for Ridge, $14.74/MWh for XGBoost, and $14.45/MWh for the seasonal baseline. Across 24 predictions and 15 distinct months in two overlapping historical windows, the monthly MAEs were $5.43, $6.57 and $6.03/MWh respectively. Ridge ranked first in both windows. The sample remains preliminary.
+- Verified the three-line chart and the $14.74/MWh XGBoost year-one handoff on a temporary Streamlit server. The full suite passed with 153 tests and 80 existing warnings. Type checking and whitespace checks passed. Updated the dashboard guide, project overview slides and presenter brief.
+
+### 2026-12-03 — Reframe the presentation around the advisory toolkit
+- Replaced the cross-phase results deck with a nine-slide walkthrough of the workspace, roles, seven skills, tools, public sources, review loop, and replayable case packet. The capture-price forecasts and energy/finance model appear as linked advisory tools. The sole result exhibit compares next-day XGBoost errors with and without forecast weather. [Deck](reports/project/renewables_advisory_lab.pdf) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
+- Reviewed the rendered PDF and checked editable layouts, notes, and nine source links in both formats. A clean source snapshot rebuilt the PDF byte for byte and matched the PowerPoint package contents. Replayed the bundled investment case and matched all four output files. All 153 tests passed with 80 existing warnings. Type checking and whitespace checks passed.
+
+### 2026-12-03 — F1 CAISO forecast-input audit
+- Added a paced collector and offline audit for CAISO demand and renewable forecasts. It aligns one-hour UTC intervals, uses CAISO-scope demand and renewable areas, and records the receipt time of both reports. It calculates the net-load proxy in MW and marks each snapshot by eligibility for the existing 08:00 Pacific cutoff. [Forecast expansion phases](docs/FORECAST_EXPANSION.md)
+- Retrieved and replayed four public samples. Three complete pairs had unverified cutoff availability, including a 25-hour fall-back day. The December 5 delivery sample was complete and received before its December 4 cutoff. Historical XML headers for the probe returned the download date. One eligible day is insufficient for the F2 matched backtest.
+- Seven focused checks cover cutoff eligibility, signed arithmetic, geographic scope, DST, and incomplete or duplicate inputs. The full suite passed with 160 tests and 99 warnings. Type checking and whitespace checks passed. Updated the toolkit deck, presenter brief and roadmap with the input audit.
+
+### 2026-12-03 — Grid Status MCP and F2 matched backtest
+
+- Added the hosted Grid Status endpoint in `advisory/.codex/config.toml`. Codex detected the advisory config and reported that it was disabled without repository trust. Automatic approval review declined the persistent trust edit because it would also enable project-local hooks and policies. The OAuth attempt timed out waiting for browser approval. [Advisory setup](advisory/README.md#grid-status-mcp)
+- Implemented the matched comparison of recent-plus-weekly persistence, past-values XGBoost, and the same XGBoost model with signed net-load features. It uses fixed model settings, identical training dates for both fits, and D−3 label eligibility. The real run found four audits, one verified forecast date, and zero matched outcomes. It returned `insufficient_data` without fits or error scores. [F2 method](docs/FORECAST_EXPANSION.md#f2--matched-net-load-backtest)
+- All 163 tests passed with 406 warnings. The new checks exercised receipt-time filtering and fall-back hours, file integrity, and end-to-end synthetic scoring. Changed Python files passed type checking. Updated the toolkit deck and presenter brief. Reviewed the two revised slides and verified that a second build reproduced the PDF and PowerPoint package contents.
+
+### 2026-12-03 — Grid Status OAuth verified
+
+- The browser sign-in and analyst's repository trust approval completed. Codex loaded Grid Status automatically in a new `advisory/` session and reported OAuth authentication and 13 live tools, including dataset search and queries. The repository-root configuration did not load Grid Status.
+
+### 2026-12-03 — F3 dated market context
+
+- Cached 50 dated CAISO outage schedules and 51 EIA STEO releases. The reader checks complete Pacific delivery days using UTC hours, and uses only older report dates for each issue. Grid Status catalog searches and official archive samples were reviewed for regional gas and imports. The sampled regional gas and import sources did not establish versions known before the forecast cutoff. Sampled EIA-860M files identify the inventory month and revision time. Original release timing still needs verification for planned capacity.
+- On 333 matched next-day dates, weather XGBoost MAE was $6.88/MWh. Henry Hub lowered it to $6.76, SP15 thermal outages to $6.80, and hydro produced $6.89. The three paired improvement intervals span zero on the full retrospective window. On 24 monthly predictions across 15 distinct months, calendar Ridge MAE was $5.42 and Ridge plus EIA demand and gas was $8.85/MWh. The augmented Ridge lost both issue windows. [F3 results and reproduction](docs/FORECAST_EXPANSION.md#f3--market-context)
+- All 166 tests passed with 406 warnings. Changed Python files passed type checking. A separate offline run matched all three output files byte for byte, and checks confirmed identical model evaluation dates and pre-issue input dates. The reconstructed deck matched both deliverables and the revised tool slide was reviewed at presentation size. [Deck](reports/project/renewables_advisory_lab.pdf) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
+
+### 2026-12-03 — F3 planned California solar additions
+
+- Retained 36 original Table 6.5 workbooks from the EIA *Electric Power Monthly* archive with source checksums and availability dates. The new feature measures planned California photovoltaic nameplate MW due between the monthly projection date and the start of delivery. The availability rule kept the December 2 archive of the November 2024 issue out of December 1 forecasts.
+- Compared five models on the same 24 predictions and identical training cohorts. Calendar Ridge MAE was $5.42/MWh. Adding planned solar scored $5.65. The EIA demand and gas variant scored $8.85, and adding planned capacity to those two inputs scored $11.99. Calendar Ridge had the lowest error in both issue windows. [Methods, results and commands](docs/FORECAST_EXPANSION.md#planned-solar-additions)
+- All 168 tests passed with 406 warnings. Type checking and whitespace checks passed. Independent offline replays matched the three output files byte for byte in both F3 variants. Verified common training cohorts and strict pre-issue cutoff dates. Updated the deck’s source notes and presenter brief. Both slide formats reproduced on rebuild.
+
+### 2026-12-03 — F4 forecast ranges and storage scenarios
+
+- Tested fixed and rolling absolute-error bands on 60 common replayed delivery dates. Weather XGBoost's rolling 90% range captured 54 of 60 observations with a mean width of $35.40/MWh. Its fixed 90% range captured 50 with a mean width of $28.96/MWh. [Methods and results](docs/FORECAST_EXPANSION.md#f4--forecast-ranges-and-storage-decisions)
+- Settled solar-only battery policies at realized SP15 prices after choosing windows from point forecasts, paired error paths, and the same paths combined independently. Paired paths changed zero windows for the 100 MW solar case and two for the 25 MW sensitivity. Compared with the point forecast, scenario averaging increased the replayed energy margin. In the sensitivity, pairing earned $120 less than combining the paths independently.
+- All 172 tests passed with 415 warnings. Type and whitespace checks passed. Verified forecast cutoffs, physical battery limits and matched hourly settlement. The offline rerun reproduced all five artifacts byte for byte. Updated the deck notes and presenter brief. Both slide formats reproduced on rebuild.
+
+### 2026-12-03 — F5 multi-horizon neural forecast
+
+- Compared a compact temporal CNN with a matched hourly XGBoost control, the saved daily weather XGBoost and the recent-plus-weekly blend. The network predicted hourly SP15 prices and exported solar MWh jointly. It used the archived issued weather features and 49 chronological refits using D−3 label eligibility. [Method and reproduction](docs/FORECAST_EXPANSION.md#f5--multi-horizon-neural-forecast)
+- On 333 matched dates the CNN's capture MAE was $6.60/MWh versus $8.03 for hourly XGBoost and $6.81 for daily weather XGBoost. The improvement over the daily model was 3.1%, with a paired improvement interval of −$0.50 to +$0.92/MWh. The CNN won November and lost October. It flagged one additional negative-capture day with one additional false alert. The experiment fell short of the advancement criteria and used dates inspected in earlier phases. The roadmap entry is open for student confirmation.
+- All 176 tests passed with 415 warnings. Type checking and whitespace checks passed. An independent replay reproduced all four output files byte for byte. Verified matched dates, 08:00 Pacific issuance, D−3 cutoffs, daylight-saving hour grids and signed capture-price arithmetic. Updated the tool slide's presenter notes and brief. The rebuilt PDF and PowerPoint package matched an independent build. [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
+
+### 2026-12-03 — F5 GRU, Transformer, and forecast blend
+
+- Tested a bidirectional GRU and an hourly Transformer on the same 49 refits and issued features as the CNN. Tested a fixed equal blend of CNN and daily weather XGBoost capture forecasts. All seven models returned 334 forecasts on the same dates. November 1 had incomplete solar actuals and was excluded from the 333-day score. [Methods and results](docs/FORECAST_EXPANSION.md#f5-model-comparison-extension)
+- The blend ranked first at $6.36/MWh MAE, 6.6% below daily weather XGBoost. Its individual paired 95% improvement interval was +$0.06 to +$0.83/MWh. It lost October and won November. Daily weather XGBoost remains the live default, and the blend is the retrospective leader.
+- Added the ranked scorecard, selectable daily forecasts, and hourly price and solar drill-down to the dashboard. The advisory forecast command and toolkit deck highlight the live default and retrospective leader. [Dashboard guide](docs/DASHBOARD_GUIDE.md) · [Advisory commands](advisory/README.md#tools)
+- All 184 tests passed with 415 warnings, including the three sequence architectures and the dashboard routes. Verified the bundle checksums, cutoff alignment, scored dates and 23- and 25-hour delivery days. A separate replay reproduced both predictions files and the chart byte for byte, and reproduced the scores. The advisory command returns the two selected models and preserves missing observations. The slide PDF and editable PowerPoint package matched a separate build.
+
+### 2026-12-03 — F5 training visualization and slide clarification
+
+- Refit the original CNN and daily weather XGBoost for the October 1–7 replay week, using the September 28 cutoff. Recorded capture-price MAE on training and replay days at saved epochs or tree counts. The final checkpoints reproduce both archived forecasts and the equal-weight blend. Moving both sliders from their first to final checkpoints changed the blend's replay MAE from $22.37 to $5.23/MWh for this seven-day example.
+- Added the checkpoints to **Forecast results → Solar → Advanced models (F5) → Show training replay** and added the F5 winner and live default to the visible text on slide 7. Checked the chart with the bundled data through Streamlit AppTest. A second run reproduced the checkpoints, and both slide formats reproduced on rebuild.
+- The full suite passed 186 tests with 415 warnings. After the chart typing adjustment, all 11 focused tests passed, and type and whitespace checks passed. [Learning replay](docs/FORECAST_EXPANSION.md#watch-the-models-learn) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md)
+
+### 2026-12-03 — F5 model integration across the dashboard and advisory tools
+
+- Enabled the solar CNN and 50/50 CNN/XGBoost blend as executable models in **Predict** and **Compare forecasts**. The live advisory command uses the same runner. A December 4 live run used eligible NOAA HRRR and CAISO actuals through December 1. The blend forecast $28.70/MWh, weather XGBoost forecast $33.79, and the simple benchmark forecast $25.38. Verified the saved hourly inputs had no outcomes after the cutoff and that the two components averaged to the recorded blend. The October 1–7 refit reproduced all three F5 prediction series exactly.
+- Compared six wind forecasts over 332 matched days with 48 weekly fits. Ridge led at $7.72/MWh, with the fixed wind CNN/XGBoost blend at $8.37. The two wind neural options are available in Predict and Compare. The live advisory command ran Ridge at $41.24/MWh and the explicitly selected wind blend at $44.91 for December 4, using actual history through December 1. An independent run reproduced both wind artifacts. [Wind evidence](reports/f5_wind/summary.json)
+- Ordered the battery’s historical forecast options by hourly SP15 price MAE and settled dispatch against actual prices. Added the shared advisory horizon command for next-year and project-year estimates. The tested monthly next-year comparison selected Ridge. Cambium remains the project-year scenario default, with Ridge available for the long-run ML path. [Dashboard guide](docs/DASHBOARD_GUIDE.md) · [Advisory tools](advisory/README.md#tools)
+- All 197 tests passed with 436 warnings. Verified the solar comparison and wind, battery, and valuation controls in Streamlit, both advisory horizon commands, type checking, and whitespace checks. Rebuilt the toolkit deck with the live benchmark wording and confirmed the F5 winner remains visible on slide 7.
 
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID

@@ -1,8 +1,6 @@
-"""Build the project overview in editable PowerPoint and PDF from bundled evidence."""
+"""Build the advisory toolkit walkthrough in editable PowerPoint and PDF."""
 
 import argparse
-from dataclasses import replace
-from decimal import Decimal
 import json
 from pathlib import Path
 import sys
@@ -10,362 +8,333 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from advisory.tools.replay_case import public_example
-from src.finance.grid_prices import SOURCE_URL as CAMBIUM
-from src.finance.investment import InvestmentScreen, StorageAssumptions, value_investment
-from src.finance.investment_report import money
-from src.m4_briefing import Briefing, DARK_ORANGE, DIVIDER, GREY, INK, ORANGE, PALE_ORANGE, PANEL, PRICES, SUPPLY, WEATHER, WHITE
+from src.m4_briefing import Briefing, DARK_ORANGE, DIVIDER, GREY, INK, ORANGE, PALE_ORANGE, PANEL, PRICES, WEATHER, WHITE
+from src.f5_results import LABELS, LIVE_MODEL, load_summary
 
 REPO = 'https://github.com/eliottelin/renewables-lab/blob/main/'
-MARKET = REPO + 'docs/DATA_METHOD.md'
+TOOLKIT = REPO + 'advisory/README.md'
+DESIGN = REPO + 'docs/P3_ADVISORY_TOOLKIT.md'
+BRIEFS = REPO + 'advisory/examples/briefs.md'
+DATA = REPO + 'advisory/references/data_sources.md'
+GRID_STATUS = 'https://docs.gridstatus.io/developers/ai-agents/mcp-server'
+OUTLOOK = 'https://www.eia.gov/outlooks/steo/outlook.php'
+CAPACITY_ARCHIVE = 'https://www.eia.gov/electricity/monthly/backissues.php'
 FORECAST = REPO + 'reports/M3_WEATHER_FINDINGS.md'
-WIND_STORAGE = REPO + 'docs/WIND_BESS_DELIVERABLES.md'
-VALUATION = REPO + 'docs/P2_SOLAR_CASE.md'
-PILOT = REPO + 'reports/advisory/pilot_reference.md'
-ADVISORY = REPO + 'advisory/README.md'
+UNCERTAINTY = REPO + 'docs/FORECAST_EXPANSION.md#f4--forecast-ranges-and-storage-decisions'
+NEURAL_REPLAY = REPO + 'docs/FORECAST_EXPANSION.md#f5-model-comparison-extension'
 DASHBOARD = REPO + 'docs/DASHBOARD_GUIDE.md'
+INVESTMENT = REPO + 'docs/P2_INVESTMENT_API.md'
 
 
-def price(value) -> str:
-    return f'${float(value):,.2f}'
+def arrow(deck: Briefing, start: float, end: float, y: float) -> None:
+    wing = end - 5 if start < end else end + 5
+    deck.line(start, y, end, y, ORANGE, 1.8)
+    deck.line(wing, y - 4, end, y, ORANGE, 1.8)
+    deck.line(wing, y + 4, end, y, ORANGE, 1.8)
 
 
-def arrow(deck: Briefing, left: float, right: float, y: float) -> None:
-    deck.line(left, y, right, y, ORANGE, 1.8)
-    deck.line(right - 5, y - 4, right, y, ORANGE, 1.8)
-    deck.line(right - 5, y + 4, right, y, ORANGE, 1.8)
-
-
-def overview(deck: Briefing, evidence: dict, screen: InvestmentScreen) -> None:
+def cover(deck: Briefing) -> None:
     deck.start()
-    deck.text(44, 53, 'PROJECT BRIEFING  /  DECEMBER 2026', 13, GREY, bold=True)
-    deck.lines(44, 130, 'Renewables', 'Advisory Lab', size=53, leading=60, bold=True, width=473)
-    deck.rect(44, 263, 56, 4, ORANGE)
-    deck.lines(44, 295, 'From CAISO market prices', 'to a solar investment decision', size=24, leading=31, width=470)
-    deck.text(44, 432, 'Market analysis  ·  Project economics  ·  Advisory pilot', 16, GREY, width=475)
-    deck.line(535, 116, 535, 447, ORANGE, 2)
-    for top, label, value, detail in (
-        (114, 'SOLAR VALUE', f'{price(evidence["prices"]["june_capture"])}/MWh', 'June 2025 SP15 solar capture'),
-        (225, 'NEXT-DAY TEST', f'{price(evidence["mae"]["weather_xgb"])}/MWh', 'Weather model average error'),
-        (336, 'INVESTMENT SCREEN', screen.decision, 'Illustrative 100 MW solar case'),
+    deck.text(44, 66, 'RENEWABLES ADVISORY LAB', 14, GREY, bold=True)
+    deck.lines(44, 154, 'An advisory toolkit', 'for renewable', 'development', size=42, leading=49, bold=True, width=486)
+    deck.rect(44, 311, 56, 4, ORANGE)
+    deck.lines(44, 346, 'Codex roles and skills connect market', 'forecasts to project economics.', size=21, leading=29, width=485)
+    deck.text(44, 445, 'Six role briefs  ·  Seven skills  ·  Runnable tools', 15, GREY, width=480)
+    deck.line(570, 125, 570, 440, ORANGE, 2)
+    for y, title, detail in (
+        (126, 'Start with a brief', 'Define the decision and the inputs.'),
+        (235, 'Run the analysis', 'Forecast prices and model the project.'),
+        (344, 'Hand off a reviewed case', 'Save the evidence, assumptions and memo.'),
     ):
-        deck.text(562, top, label, 12, GREY, bold=True)
-        deck.text(562, top + 21, value, 39, DARK_ORANGE, bold=True, width=351)
-        deck.text(564, top + 74, detail, 15, width=349)
+        deck.text(600, y, title, 22, bold=True, width=315)
+        deck.text(600, y + 36, detail, 16, GREY, width=315)
+        if y < 344:
+            deck.line(600, y + 78, 915, y + 78, DIVIDER)
     deck.finish([
-        'Open with the developer’s question: what can the project earn for its electricity, and does that cover its costs?',
-        'The lab measures wholesale capture, tests day-ahead models and runs a separate project screen with explicit assumptions.',
-        'The advisory pilot takes those same calculations and turns them into an evidence-backed workflow for an analyst.',
-        'June capture covers the CAISO-wide solar profile priced at the SP15 day-ahead hub.',
-        f'Market method: {MARKET}', f'Forecast results: {FORECAST}', f'Investment case: {VALUATION}',
-    ], 'Sources · CAISO supply and SP15 day-ahead prices · Locked October–November 2026 forecast · Phase 2 public case')
+        'I built an advisory toolkit for renewable development. It packages role briefs, reusable skills, public data references and tools an analyst can run in Codex or through Python and Streamlit.',
+        'The tools include ML forecasts of capture prices and a linked energy and finance model for solar development with optional storage.',
+        'The workflow takes a defined question, produces a case another analyst can replay, and gives a reviewer enough evidence to check it.',
+        f'Toolkit index: {TOOLKIT}',
+    ])
 
 
-def market_value(deck: Briefing, evidence: dict) -> None:
-    deck.start('Solar earns the price of its hours')
-    deck.text(44, 106, 'SP15 day-ahead prices and CAISO solar exports · November 30, 2026', 18, bold=True)
-    left, width = 88, 542
-    hours = evidence['hours']
-    step = width / len(hours)
-    first_solar = next(i for i, row in enumerate(hours) if row['solar_export_mwh'] > 100)
-    last_solar = max(i for i, row in enumerate(hours) if row['solar_export_mwh'] > 100)
-    deck.rect(left + first_solar * step, 163, (last_solar - first_solar + 1) * step, 279, PALE_ORANGE)
-
-    deck.text(left, 141, 'Day-ahead hub price ($/MWh)', 14, bold=True)
-    for tick in (0, 25, 50):
-        y = 281 - tick * 2.15
-        deck.line(left, y, left + width, y, DIVIDER, .7)
-        deck.text(44, y - 7, str(tick), 12, GREY, align='right', width=35)
-    for i, (a, b) in enumerate(zip(hours, hours[1:])):
-        x = left + (i + .5) * step
-        deck.line(x, 281 - a['lmp_usd_per_mwh'] * 2.15, x + step, 281 - b['lmp_usd_per_mwh'] * 2.15, INK, 2.5)
-
-    deck.text(left, 300, 'Solar exports (thousand MWh per hour)', 14, bold=True)
-    for tick in (0, 5, 10, 15):
-        y = 442 - tick * 7.5
-        deck.line(left, y, left + width, y, DIVIDER, .7)
-        deck.text(44, y - 7, str(tick), 12, GREY, align='right', width=35)
-    for i, row in enumerate(hours):
-        height = row['solar_export_mwh'] * .0075
-        deck.rect(left + (i + .18) * step, 442 - height, step * .64, height, ORANGE)
-    for hour in (0, 6, 12, 18, 23):
-        deck.text(left + (hour + .5) * step - 21, 452, f'{hour:02d}:00', 12, GREY, align='center', width=42)
-    deck.text(309, 474, 'Pacific delivery hour', 12, GREY)
-
-    deck.rect(668, 163, 248, 279, PANEL)
-    for top, label, value, color in (
-        (187, 'Equal weight per hour', evidence['day_flat'], INK),
-        (311, 'Weight by solar exports', evidence['day_capture'], DARK_ORANGE),
-    ):
-        deck.text(687, top, label, 16, bold=True, width=210)
-        deck.text(687, top + 26, price(value), 44, color, bold=True, width=209)
-        deck.text(690, top + 85, 'per MWh', 14, GREY)
-    deck.line(687, 300, 897, 300, DIVIDER)
-    deck.finish([
-        'Read the top price chart first, then match its morning and midday hours to the solar bars below.',
-        'The flat price gives each hour equal weight. Capture price divides the sum of hourly price times exported MWh by total exported MWh.',
-        'At noon, solar delivered about 10,614 MWh against $21.66/MWh. At 7 p.m., the price was $45.99/MWh and solar exports were zero.',
-        'Each five-minute MW reading is multiplied by 5/60 hours to get MWh, then intervals are summed into delivery hours. Prices retain their sign.',
-        'The result is a system-profile and hub benchmark. A plant’s yield and settlement node determine its own wholesale exposure.',
-        f'CAISO supply: {SUPPLY}', f'SP15 price data: {PRICES}', f'Hourly rows: {REPO}reports/m4/hourly_example.csv',
-    ], 'Sources · CAISO Today’s Outlook supply and OASIS SP15 hourly day-ahead LMP · 24 Pacific delivery hours')
-
-
-def forecast_test(deck: Briefing, evidence: dict) -> None:
-    deck.start('Weather helped in the test')
-    deck.text(44, 106, 'Average absolute daily error, $/MWh · 60 scored days', 18, bold=True)
-    for i, (month, scores) in enumerate(evidence['month_mae'].items()):
-        top = 155 + i * 130
-        deck.text(44, top, 'October 2026' if month == '2026-10' else 'November 2026', 17, bold=True)
-        for offset, model, label, color in (
-            (30, 'simple', 'Simple forecast', DIVIDER), (67, 'weather_xgb', 'Weather XGBoost', ORANGE),
-        ):
-            y = top + offset
-            value = scores[model]
-            length = value * 26
-            deck.text(44, y + 2, label, 14, width=141)
-            deck.rect(194, y, length, 24, color)
-            deck.text(204 + length, y, f'{value:.2f}', 15, bold=True, width=59)
-        deck.line(44, top + 107, 615, top + 107, DIVIDER, .7)
-    deck.rect(652, 153, 264, 239, PANEL)
-    deck.text(670, 173, 'POOLED TEST ERROR', 12, GREY, bold=True)
-    deck.text(670, 198, f'{evidence["mae"]["weather_xgb"]:.2f}', 47, DARK_ORANGE, bold=True)
-    deck.text(672, 257, f'vs. {evidence["mae"]["simple"]:.2f} simple forecast', 16, width=222)
-    deck.line(670, 296, 898, 296, DIVIDER)
-    deck.text(670, 312, 'Paired 95% interval', 14, bold=True)
-    low, high = evidence['paired_ci']
-    deck.text(670, 337, f'{low:.2f} to {high:.2f} $/MWh'.replace('-', '−'), 20, width=225)
-    deck.text(44, 440, 'Keep the simple forecast as a benchmark while collecting more live evidence.', 19, bold=True)
-    deck.finish([
-        'Forecast the next day’s solar capture price with information available at the 08:00 Pacific cutoff.',
-        'The simple forecast averages the most recent eligible capture price, usually three days back, and the price seven days back.',
-        'The weather model was selected before the October–November test, and both methods were scored on the same 60 observed dates.',
-        'Mean absolute error is the average size of a miss. The weather model’s pooled miss was about 21% smaller, but it lost in November.',
-        'The interval measures simple error minus weather error on paired days. Because it includes zero, durable improvement needs more evidence.',
-        f'Results and limitations: {FORECAST}', f'Original weather inputs: {WEATHER}',
-    ], 'Sources · Locked CAISO/NOAA weather experiment 3fd9413ce0c8b945 · Oct–Nov 2026 out-of-sample results')
-
-
-def forecast_horizons(deck: Briefing) -> None:
-    deck.start('Match the horizon to the decision')
-    for x, heading in ((58, 'HORIZON'), (275, 'INPUT'), (653, 'DECISION')):
-        deck.text(x, 118, heading, 12, GREY, bold=True)
-    for i, (horizon, inputs, decision, callout) in enumerate((
-        ('Tomorrow', ('Recent market history', 'and eligible NOAA forecasts'), ('Monitor near-term', 'solar or wind exposure'), 'Daily update'),
-        ('Next year', ('Monthly Ridge ML and', 'a same-month baseline'), ('Set a first-year', 'solar price assumption'), '12 monthly estimates'),
-        ('Project life', ('Cambium scenarios, Ridge, XGBoost', 'or an editable price path'), ('Stress-test annual', 'revenue and payback'), '20–30 operating years'),
+def workspace(deck: Briefing) -> None:
+    deck.start('Inside the advisory workspace')
+    deck.rect(44, 116, 872, 75, INK)
+    deck.text(60, 134, 'advisory/AGENTS.md', 23, WHITE, bold=True, width=329)
+    deck.text(393, 140, 'Start here for case instructions and routing.', 17, WHITE, width=492)
+    for i, (label, path, detail) in enumerate((
+        ('Roles', 'agents/<role>/AGENT.md', 'Who owns each part of the work'),
+        ('Skills', '.agents/skills/<name>/SKILL.md', 'How to perform recurring tasks'),
+        ('Tools', 'tools/', 'Python commands that run the calculations'),
+        ('Inputs', 'references/  ·  examples/', 'Public source register and starting briefs'),
     )):
-        y = 145 + i * 105
-        deck.rect(44, y, 872, 93, PALE_ORANGE if i == 2 else PANEL)
-        deck.text(58, y + 16, horizon, 23, bold=True, width=195)
-        deck.text(58, y + 54, callout, 13, GREY, width=190)
-        deck.lines(275, y + 17, *inputs, size=17, leading=24, width=332)
-        deck.lines(653, y + 17, *decision, size=17, leading=24, width=245)
-    deck.text(44, 472, 'Project valuation uses an annual price path for the selected operating years.', 16, bold=True)
+        x = 44 + i % 2 * 446
+        y = 211 + i // 2 * 120
+        deck.rect(x, y, 426, 104, PANEL)
+        deck.text(x + 16, y + 12, label, 20, bold=True)
+        deck.text(x + 16, y + 42, path, 16, DARK_ORANGE, width=393)
+        deck.text(x + 16, y + 71, detail, 15, width=393)
+    deck.text(44, 461, 'Working data stays in data/. Reviewable case runs go in reports/advisory/.', 16, bold=True)
     deck.finish([
-        'Start with the decision. A next-day forecast and a 25-year project scenario answer different questions.',
-        'Tomorrow uses eligible recent inputs. The wind workflow uses its own past-values models. Solar weather forecasts require the original weather run.',
-        'Next year fits a monthly Ridge model and a same-month seasonal median. The export-weighted annual result can prefill year one.',
-        'Project years compares direct Cambium scenarios with Ridge and XGBoost trained on a small annual history. ML paths are conditional on assumed future solar shares.',
-        'The monthly display adds modeled seasonality. The financial model still uses the selected annual values.',
-        f'Dashboard walkthrough: {DASHBOARD}', f'Cambium 2024 scenario data: {CAMBIUM}', f'Price methods: {VALUATION}',
-    ], 'Sources · Renewables Lab dashboard and Phase 2 case methods · Cambium 2024 scenario data')
+        'Open the repo in Codex, point the session to advisory/AGENTS.md and attach or link the brief.',
+        'The agents folder defines responsibilities. The .agents/skills folder holds reusable instructions Codex can discover from the advisory workspace.',
+        'The tools folder contains executable market and investment commands. References identify sources and examples give a starting case.',
+        'Working inputs use data/raw/advisory and data/processed/advisory. The design keeps a separate report run for each case version.',
+        f'Toolkit index: {TOOLKIT}', f'Folder and case design: {DESIGN}',
+    ], 'Sources · Advisory toolkit README and workflow design')
 
 
-def project_cash(deck: Briefing, screen: InvestmentScreen) -> None:
-    deck.start('From solar output to cash')
-    asset = screen.case.project
-    ppa = screen.case.ppa
-    assert ppa is not None
-    year = screen.base.finance.project.annual[0]
-    deck.text(44, 107, f'{asset.capacity_mw_ac:g} MW AC solar · Year one ({year.calendar_year}) · Real 2025 USD', 18, bold=True)
-    cells = (
-        ('Energy sold', f'{year.exports_mwh:,.0f} MWh', ('Annual output after', 'modeled curtailment')),
-        ('Energy sales', money(screen.base.annual_sales_usd[0]),
-         (f'{money(year.ppa_revenue_usd)} contracted', f'{money(year.merchant_revenue_usd)} merchant')),
-        ('Operating cash', money(year.operating_cash_flow_usd), (f'After {money(year.fixed_opex_usd)} fixed cost', 'Before debt and taxes')),
-    )
-    for i, (label, value, details) in enumerate(cells):
-        x = 44 + i * 298
-        deck.rect(x, 153, 276, 171, PALE_ORANGE if i == 2 else PANEL)
-        deck.text(x + 16, 171, label, 16, GREY, bold=True)
-        deck.text(x + 16, 202, value, 31, DARK_ORANGE if i == 2 else INK, bold=True, width=244)
-        deck.lines(x + 16, 254, *details, size=15, leading=23, width=244)
-        if i < 2:
-            arrow(deck, x + 279, x + 294, 234)
-    upfront_cost = screen.base.finance.project.upfront_capex_usd
-    deck.line(44, 355, 916, 355, DIVIDER)
-    deck.text(44, 376, 'Sales prices', 16, bold=True)
-    deck.lines(44, 403, f'{ppa.export_share:.0%} at ${ppa.real_price_usd_per_mwh:g}/MWh under contract',
-               f'{1 - ppa.export_share:.0%} at ${year.merchant_capture_price_usd_per_mwh:g}/MWh in the market', size=16, leading=25, width=410)
-    deck.line(473, 372, 473, 465, DIVIDER)
-    deck.text(503, 376, 'Initial investment', 16, bold=True)
-    deck.lines(503, 403, f'{money(upfront_cost)} upfront installed cost',
-               f'{asset.operating_years} years of modeled operations', size=16, leading=25, width=411)
-    deck.finish([
-        'Start with 100 MW AC of capacity, 8,760 hours, a 27% capacity factor and 3% modeled curtailment.',
-        'Capacity factor compares actual annual production with running at full capacity all year. Curtailment reduces energy delivered.',
-        'The power purchase agreement pays a fixed price for 70% of exported energy for 15 years. The remaining energy earns the modeled market price.',
-        'Operating cash is energy sales after operating costs. Payback asks when cumulative operating cash recovers the installed cost.',
-        'The $20/MWh merchant input is the illustrative base scenario. The observed June price is an alternative year-one input.',
-        f'Case assumptions and cash-flow definitions: {VALUATION}',
-    ], 'Source · Renewables Lab Phase 2 deterministic case · 100 MW AC · 25 operating years from 2030')
+def org_chart(deck: Briefing) -> None:
+    deck.start('Who owns the work')
+    deck.text(44, 106, 'The analyst sets the question and approves material changes.', 18, bold=True)
 
-
-def investment_decision(deck: Briefing, screen: InvestmentScreen) -> None:
-    deck.start('The base case points to defer')
-    deck.text(44, 106, 'One change at a time · Impact on project net present value', 18, bold=True)
-    finance = screen.base.finance
-    base = finance.project_returns.npv_usd
-    coverage = finance.equity.minimum_dscr
-    assert coverage is not None
-    stresses = sorted((row for row in screen.sensitivities if row.project_npv_usd < base), key=lambda row: row.project_npv_usd)
-    for i, stress in enumerate(stresses):
-        top = 155 + i * 56
-        change = stress.project_npv_usd - base
-        deck.text(44, top + 2, stress.name, 15, bold=i == 0, width=191)
-        deck.text(44, top + 24, stress.assumption, 12, GREY, width=191)
-        length = min(282, float(-change / Decimal(1_000_000)) * 7)
-        deck.rect(242, top + 5, length, 22, ORANGE if i == 0 else DIVIDER)
-        deck.text(251 + length, top + 5, money(change), 15, DARK_ORANGE if i == 0 else INK, bold=True, width=100)
-    deck.rect(650, 155, 266, 275, PANEL)
-    deck.text(669, 173, 'BASE CASE', 12, GREY, bold=True)
-    deck.text(669, 198, money(base), 35, DARK_ORANGE, bold=True, width=229)
-    deck.text(670, 247, 'Project NPV', 16)
-    deck.line(669, 282, 896, 282, DIVIDER)
-    deck.text(669, 300, f'{coverage:.2f}×', 37, bold=True, width=229)
-    deck.lines(670, 349, 'Minimum debt coverage', '1.00× covers the scheduled payment', size=13, leading=22, width=231)
-    deck.text(44, 462, 'First diligence priority · Firm installed-cost and grid-upgrade estimates', 17, bold=True)
-    deck.finish([
-        'Net present value discounts future operating cash to today’s dollars and subtracts the upfront cost. The case uses an 8% real project hurdle.',
-        'The project’s modeled cash does not clear that hurdle. At its weakest point, the project produces $0.48 of available cash per $1 of scheduled debt service.',
-        'The largest one-way downside is the 20% increase in installed PV cost. The model also tests interconnection, output, schedule and merchant price.',
-        f'The combined downside is {money(screen.combined_downside.npv_usd)} project NPV. These are sensitivities under entered assumptions.',
-        'Start diligence with installed-cost and grid-upgrade quotes, then verify site yield, nodal prices, offtake and financing terms.',
-        f'Risk results and decision criteria: {VALUATION}#stress-tests-and-decision',
-    ], 'Source · Phase 2 base merchant path and 70% PPA · One-way stresses vs. base · Real 2025 USD')
-
-
-def storage_economics(deck: Briefing, screen: InvestmentScreen) -> None:
-    deck.start('Storage adds cash and upfront cost')
-    assumption = StorageAssumptions()
-    hybrid = value_investment(replace(screen.case, storage=assumption))
-    year = hybrid.storage_years[0]
-    npv_delta = hybrid.finance.project_returns.npv_usd - screen.base.finance.project_returns.npv_usd
-    deck.text(44, 106, f'{assumption.power_mw:g} MW / {assumption.charge_capacity_mwh:g} MWh battery · Year-one energy and cash', 18, bold=True)
-    for x, label, value, detail in (
-        (44, 'Merchant solar into battery', year.charged_mwh, 'Diverted from market sales'),
-        (354, 'Electricity sold later', year.discharged_mwh, f'{assumption.efficiency:.0%} of charged energy'),
+    # Draw the reporting lines before laying down the editable role cards.
+    for x1, y1, x2, y2 in (
+        (480, 202, 480, 224), (357, 224, 782, 224), (357, 224, 357, 249), (782, 224, 782, 249),
+        (357, 318, 357, 349), (118, 349, 595, 349),
+        (118, 349, 118, 368), (277, 349, 277, 368), (436, 349, 436, 368), (595, 349, 595, 368),
     ):
-        deck.rect(x, 154, 282, 149, PANEL)
-        deck.text(x + 15, 171, label, 15, bold=True, width=251)
-        deck.text(x + 15, 204, f'{value:,.0f} MWh', 32, bold=True, width=251)
-        deck.text(x + 15, 259, detail, 14, GREY, width=251)
-    arrow(deck, 330, 350, 224)
-    deck.rect(668, 154, 248, 149, PALE_ORANGE)
-    deck.text(683, 171, 'YEAR-ONE OPERATING CASH', 12, GREY, bold=True)
-    deck.text(683, 204, '+' + money(year.incremental_cash_usd), 34, DARK_ORANGE, bold=True, width=218)
-    deck.text(683, 259, 'Increment vs. solar only', 14, width=218)
-    deck.line(44, 350, 916, 350, DIVIDER)
-    deck.text(44, 372, money(assumption.capex_usd), 35, bold=True)
-    deck.text(45, 425, 'Added installed cost', 17)
-    deck.line(425, 369, 425, 456, DIVIDER)
-    deck.text(464, 372, money(npv_delta), 35, DARK_ORANGE, bold=True)
-    deck.text(465, 425, 'Change in project NPV vs. solar only', 17)
+        deck.line(x1, y1, x2, y2, GREY, 1.25)
+    deck.rect(349, 143, 262, 59, INK)
+    deck.text(349, 155, 'Human analyst', 20, WHITE, bold=True, align='center', width=262)
+    deck.text(349, 181, 'Brief and approval', 13, WHITE, align='center', width=262)
+    for x, w, title, description, fill in (
+        (231, 252, 'Case lead', 'Scopes the work and assembles inputs', PALE_ORANGE),
+        (649, 266, 'Independent reviewer', 'Checks numbers, assumptions and sources', PANEL),
+    ):
+        deck.rect(x, 249, w, 69, fill)
+        deck.text(x, 260, title, 20, bold=True, align='center', width=w)
+        deck.text(x, 289, description, 13, align='center', width=w)
+    for i, (title, lines) in enumerate((
+        ('Market analyst', ('Prices and', 'generation')),
+        ('Finance analyst', ('Cash flow and', 'sensitivities')),
+        ('Development analyst', ('Permits and', 'interconnection')),
+        ('Presentation lead', ('Decision memo', 'and slides')),
+    )):
+        x = 44 + i * 159
+        deck.rect(x, 368, 148, 81, PANEL)
+        deck.text(x, 380, title, 13, bold=True, align='center', width=148)
+        deck.lines(x, 402, *lines, size=13, leading=17, align='center', width=148)
+    deck.text(493, 264, 'Review findings', 12, GREY, align='center', width=146)
+    arrow(deck, 641, 490, 289)
+    deck.text(44, 470, 'Pick the relevant roles for each brief. A separate thread can handle review.', 16, bold=True)
     deck.finish([
-        'A battery can save some merchant solar energy for higher-priced hours. Capacity in MW is power. Capacity in MWh measures stored energy.',
-        'In this annual sensitivity, it charges about 17,207 MWh and sells about 14,626 MWh after round-trip energy losses.',
-        'Incremental operating cash counts later sales, gives up the original merchant sale on charged energy, and subtracts storage operating costs.',
-        'The year-one benefit is positive. Over the project, the assumed battery cost lowers NPV by $16.70M. An actual case needs hourly dispatch and revenue diligence.',
-        'The dashboard also has a standalone hourly battery dispatch exercise. This exhibit uses the annual project sensitivity.',
-        f'Storage economics and boundaries: {VALUATION}#storage-sensitivity', f'Hourly dispatch example: {WIND_STORAGE}',
-    ], 'Source · Phase 2 optional storage sensitivity · Year-one energy and cash · Real 2025 USD')
+        'The human analyst sets the decision, approves assumptions and owns delivery.',
+        'The case lead selects the specialists the brief needs. Market sets price basis. Finance runs the case. Development checks schedule and permitting. Presentation prepares the memo or deck.',
+        'The independent reviewer traces findings to the saved case and sources. The case lead revises the packet and asks the analyst to approve material input changes.',
+        'These are six role briefs. The pilot can use them in Codex threads, with handoffs initiated by the analyst.',
+        f'Role chart and files: {TOOLKIT}#roles',
+    ], 'Source · Advisory toolkit role briefs')
 
 
-def advisory_workflow(deck: Briefing) -> None:
-    deck.start('A case the next analyst can replay')
-    deck.text(44, 106, 'The pilot uses the same public 100 MW investment case.', 18, bold=True)
-    for i, (label, detail, file) in enumerate((
-        ('Set the brief', ('State the decision,', 'case and as-of date.'), 'examples/briefs.md'),
-        ('Assign the work', ('Select skills and', 'analyst roles.'), 'agents/  ·  .agents/skills/'),
-        ('Run the case', ('Recompute cash flows', 'and risk checks.'), 'tools/replay_case.py'),
-        ('Review the result', ('Reconcile claims,', 'then write the memo.'), 'case JSON  ·  CSVs  ·  memo'),
+def skill_catalog(deck: Briefing) -> None:
+    deck.start('Seven skills guide the work')
+    for x, heading, skills in (
+        (44, 'ANALYZE A CASE', (
+            ('Market analysis', 'Select and explain a price benchmark.'),
+            ('Financial modeling', 'Run and interpret solar or storage cases.'),
+            ('Permitting research', 'Verify siting, permits and grid status.'),
+            ('Investment diligence', 'Check evidence and the decision drivers.'),
+        )),
+        (490, 'COMMUNICATE AND EXTEND', (
+            ('Analyst communication', 'Make a draft concise and evidence-led.'),
+            ('MBB slides', 'Build editable exhibits and speaking notes.'),
+            ('Create advisory capability', 'Add and test a role, skill or tool.'),
+        )),
+    ):
+        deck.text(x, 122, heading, 13, GREY, bold=True)
+        for index, (name, purpose) in enumerate(skills):
+            y = 151 + index * 80
+            deck.rect(x, y, 426, 67, PALE_ORANGE if name == 'MBB slides' else PANEL)
+            deck.text(x + 14, y + 10, name, 18, bold=True, width=398)
+            deck.text(x + 14, y + 37, purpose, 15, width=398)
+    deck.finish([
+        'A skill tells Codex which method to use, what inputs it needs, and how to check the output.',
+        'An investment case might start with market analysis and financial modeling, then use investment diligence to flag assumptions that need evidence.',
+        'For a memo or a deck, use analyst communication or MBB slides. The extension skill organizes additions around a concrete example request and validation.',
+        f'Skill catalog and instructions: {TOOLKIT}#skills',
+    ], 'Source · Advisory toolkit skills and role routing')
+
+
+def workflow(deck: Briefing) -> None:
+    deck.start('A brief becomes a reviewed case')
+    deck.rect(44, 112, 872, 77, PALE_ORANGE)
+    deck.text(59, 124, 'ILLUSTRATIVE BRIEF', 12, DARK_ORANGE, bold=True)
+    deck.text(59, 148, 'Screen a California solar project and identify the assumptions to verify.', 18, bold=True)
+    for i, (title, detail) in enumerate((
+        ('Frame', ('Decision, site,', 'date and scope')),
+        ('Assign', ('Market, finance', 'and diligence')),
+        ('Run', ('Price path and', 'project cash flow')),
+        ('Review', ('Sources, inputs', 'and calculations')),
+        ('Deliver', ('Memo, schedules', 'and case file')),
+    )):
+        x = 44 + i * 177
+        deck.rect(x, 226, 164, 118, PALE_ORANGE if title == 'Run' else PANEL)
+        deck.text(x + 13, 242, title, 20, bold=True, width=138)
+        deck.lines(x + 13, 279, *detail, size=15, leading=22, width=138)
+        if i < 4:
+            arrow(deck, x + 165, x + 175, 275)
+    deck.line(44, 383, 916, 383, DIVIDER)
+    deck.text(44, 408, 'If a key input changes', 18, bold=True)
+    deck.lines(44, 440, 'Record the new evidence, get analyst approval and rerun the same case.', size=17, width=872)
+    deck.finish([
+        'Start with a concrete public-data question and choose what the deliverable needs to show, such as how merchant price and permitting timing affect a solar case.',
+        'The lead chooses market, finance and diligence tasks. The market input goes into valuation together with project assumptions.',
+        'The reviewer checks price basis, source dates, units and cash-flow math. If the analyst approves a different input, save the revision and rerun it.',
+        'Hand over the decision memo with the exact case inputs, schedules and sources so another analyst can reproduce it.',
+        f'Public starting briefs: {BRIEFS}', f'Case review loop: {DESIGN}#how-the-analyst-works',
+    ], 'Sources · Public investment screen brief and advisory workflow design')
+
+
+def tool_catalog(deck: Briefing, replay_leader: str) -> None:
+    deck.start('Tools that do the analysis')
+    for x, label in ((58, 'TOOL'), (340, 'WHAT IT PRODUCES'), (730, 'ENTRY POINT')):
+        deck.text(x, 115, label, 12, GREY, bold=True)
+    for i, (name, output, entry) in enumerate((
+        ('ML capture-price forecasts', 'Ranked solar forecasts and wind estimates', 'Streamlit and Python'),
+        ('Energy and finance model', 'Solar and storage cash flows, payback, risks', 'Streamlit and Python'),
+        ('Market brief', 'Dated capture benchmark, coverage and sources', 'market_brief.py'),
+        ('Case replay', 'Recomputed results from a saved case', 'replay_case.py'),
+        ('Forecast input tests', 'Dated inputs and matched model comparisons', 'Python CLI'),
+        ('Grid Status MCP', 'Market data lookup in Codex', 'Advisory folder'),
+    )):
+        y = 138 + i * 43
+        deck.rect(44, y, 872, 39, PALE_ORANGE if i < 2 else PANEL)
+        deck.text(58, y + 8, name, 17, bold=True, width=267)
+        deck.text(340, y + 11, output, 15, width=376)
+        deck.text(730, y + 11, entry, 14, GREY, width=174)
+    deck.text(44, 413, 'Public evidence', 18, bold=True)
+    for x, title, detail in (
+        (44, 'CAISO, NOAA and EIA', 'Grid, weather and energy outlooks'),
+        (340, 'Berkeley Lab and Cambium', 'Benchmarks and modeled scenarios'),
+        (644, 'Grid operator and local agencies', 'Queue and permitting records'),
+    ):
+        deck.line(x, 440, x + 266, 440, DIVIDER)
+        deck.text(x, 449, title, 15, bold=True, width=268)
+        deck.text(x, 474, detail, 13, GREY, width=268)
+    deck.finish([
+        'The Streamlit app is the interactive entry point for hourly market data, capture-price models, battery scenarios and project valuation.',
+        'The market CLI returns a benchmark and provenance as JSON. The case replay CLI calls the same Python valuation engine as Streamlit.',
+        'The forecast input tests compare models on matched dates using archived CAISO outage schedules, EIA outlooks and planned California solar capacity. The separate net-load test needs more forecasts verified by the cutoff.',
+        'The toolkit checks next-day price range coverage and replays solar-only battery schedules under hourly price and generation scenarios.',
+        f'The advisory forecast tool runs {LABELS[replay_leader]} experimentally alongside the established {LABELS[LIVE_MODEL]} forecast.',
+        'In Forecast results, show the strongest solar capture forecasts and open a day to see how hourly price and solar produce the daily estimate.',
+        'Grid Status MCP lets the analyst look up market data from Codex after sign-in. Check the publisher, units and date and record them in the case.',
+        'CAISO supplies market and generation data. NOAA supplies weather forecasts. Berkeley Lab, ATB and Cambium give benchmark and scenario context.',
+        'For a named project the development analyst checks local permitting records and verifies the queue entry with the grid operator.',
+        f'Dashboard: {DASHBOARD}', f'Tool commands: {TOOLKIT}#tools', f'Public source register: {DATA}',
+        f'EIA outlook archive: {OUTLOOK}', f'EIA planned capacity editions: {CAPACITY_ARCHIVE}',
+        f'Forecast ranges and storage replay: {UNCERTAINTY}',
+        f'F5 model comparison: {NEURAL_REPLAY}', f'Forecast advisory command: {TOOLKIT}#tools',
+    ], 'Sources · Dashboard guide, investment API and advisory data register')
+
+
+def linked_models(deck: Briefing, evidence: dict, f5: dict) -> None:
+    deck.start('From a price forecast to project cash flow')
+    deck.text(44, 106, 'The forecast supplies a price assumption. The project case supplies energy and costs.', 17, bold=True)
+    for i, (label, detail) in enumerate((
+        ('Predict capture', ('ML estimates the price', 'weighted by exports.')),
+        ('Choose a price path', ('Next-year estimate or', 'project-year scenarios.')),
+        ('Define the asset', ('Enter yield, contracts,', 'costs and financing.')),
+        ('Run the valuation', ('Generate annual cash', 'flow and payback.')),
     )):
         x = 44 + i * 222
-        deck.rect(x, 150, 206, 159, PALE_ORANGE if i == 2 else PANEL)
-        deck.text(x + 13, 166, label, 18, bold=True, width=179)
-        deck.lines(x + 13, 206, *detail, size=15, leading=22, width=179)
-        deck.text(x + 13, 276, file, 12, GREY, width=181)
+        deck.rect(x, 147, 206, 117, PALE_ORANGE if i in (0, 3) else PANEL)
+        deck.text(x + 13, 163, label, 17, bold=True, width=180)
+        deck.lines(x + 13, 204, *detail, size=14, leading=20, width=180)
         if i < 3:
-            arrow(deck, x + 207, x + 219, 228)
-    deck.line(44, 346, 916, 346, DIVIDER)
-    deck.text(44, 368, 'WHAT EXISTS TODAY', 12, GREY, bold=True)
-    deck.lines(44, 394, '6 role briefs, 7 skills and 2 callable tools', 'Public sources and worked outputs', size=18, leading=27, width=405)
-    deck.line(455, 368, 455, 464, DIVIDER)
-    deck.text(479, 368, 'WHAT TO MEASURE NEXT', 12, GREY, bold=True)
-    deck.lines(479, 394, 'Accuracy, citations, time and cost', 'Manual and general-purpose LLM baselines pending', size=17, leading=27, width=436)
-    deck.finish([
-        'Use the case lead to translate a question into a public-data brief. Role briefs live in agents/, reusable instructions in .agents/skills/ and public sources in references/.',
-        'Replay the saved case through Python. The investment tool uses the dashboard’s valuation engine and produces the assumptions, schedules and decision memo.',
-        'A reviewer traces claims to the case, checks units and sources, and sends material assumption changes back for analyst approval.',
-        'The deliverable today is a toolkit pilot and reference outputs. Compare the same briefs manually, with a general-purpose LLM, and with the toolkit to assess value.',
-        f'Toolkit and role chart: {ADVISORY}', f'Public reference answers: {PILOT}',
-    ], 'Sources · Advisory toolkit index and public pilot reference results · Phase 3 evaluation pending')
-
-
-def demo_and_sources(deck: Briefing) -> None:
-    deck.start(background=INK)
-    deck.text(44, 62, 'LIVE WALKTHROUGH', 13, WHITE, bold=True)
-    deck.lines(44, 143, 'What would make', 'this case investable?', size=42, leading=51, color=WHITE, bold=True, width=490)
-    deck.rect(44, 263, 55, 4, ORANGE)
-    deck.lines(44, 303, 'Start with the price the project earns.', 'Then test the cost it must recover.', size=19, leading=29, color=WHITE, width=490)
-    deck.line(555, 108, 555, 424, ORANGE, 2)
-    for y, label, detail in (
-        (120, 'Explore the market', 'Show June 2025 solar vs. flat SP15.'),
-        (225, 'Use capture price in valuation', 'Carry the observed price into year one.'),
-        (330, 'Open Payback', 'See the cash impact and test installed cost.'),
+            arrow(deck, x + 207, x + 219, 205)
+    deck.line(44, 294, 916, 294, DIVIDER)
+    deck.line(454, 321, 454, 468, DIVIDER)
+    deck.text(44, 326, 'How the price enters the case', 18, bold=True)
+    deck.lines(44, 367, 'Merchant price × uncontracted MWh', 'gives merchant energy sales.', size=17, leading=23, width=386)
+    leader = f5['comparison'][0]['model']
+    replay_score = next(row for row in f5['periods']['jan_nov']['daily_scores'] if row['model'] == leader)
+    deck.rect(44, 414, 385, 78, PALE_ORANGE)
+    deck.text(56, 421, f'F5 replay leader · {LABELS[leader]}', 16, bold=True, width=362)
+    deck.text(56, 448, f"${replay_score['mae']:.2f}/MWh average error across {replay_score['n']} days", 14, width=362)
+    deck.text(56, 470, f'Live benchmark · {LABELS[LIVE_MODEL]}', 12, GREY, width=362)
+    deck.text(480, 325, 'Weather helped in the next-day test', 18, bold=True, width=436)
+    deck.text(480, 355, 'Average absolute error ($/MWh) · 60 scored days', 13, GREY, width=436)
+    for y, label, model, color in (
+        (390, 'Past-values XGBoost', 'past_xgb', DIVIDER), (437, 'Weather XGBoost', 'weather_xgb', ORANGE),
     ):
-        deck.text(582, y, label, 21, WHITE, bold=True, width=333)
-        deck.text(582, y + 36, detail, 15, WHITE, width=333)
+        score = evidence['mae'][model]
+        length = score * 14
+        deck.text(480, y + 1, label, 13, width=142)
+        deck.rect(631, y, length, 21, color)
+        deck.text(641 + length, y - 1, f'{score:.2f}', 16, bold=True, width=64)
     deck.finish([
-        'If the cache is available, open Explore the market, choose Solar and SP15, and select June 2025. Explain $14.01/MWh versus the $27.53/MWh flat price.',
-        'Click Use capture price in valuation. Run the case and open Payback. This imports a historical benchmark as an alternative year-one assumption.',
-        'To reproduce the deck’s 100 MW base case, instead start a fresh investment case with the Base merchant path and Partial PPA in Project valuation.',
-        'Ask what additional evidence might change the decision. Follow up with which assumption they would verify first.',
-        f'Dashboard walkthrough: {DASHBOARD}',
+        'Capture price weights hourly wholesale prices by exported energy. The lab uses a CAISO-wide export profile and SP15 hub prices as a regional benchmark.',
+        'Use the next-year annual estimate for year one or send the entire selected project-year price path to valuation. The next-day experiment demonstrates the forecasting tool.',
+        'The project case uses asset yield, contract share and terms, installed and operating costs, and financing. Multiplying the market price by merchant MWh gives the uncontracted sales revenue.',
+        'In the same 60 scored days, the weather XGBoost model averaged $8.54/MWh error versus $10.94 for past-values XGBoost. This was a short test.',
+        f'{LABELS[leader]} led the separate F5 retrospective comparison across {replay_score["n"]} days. '
+        f'Predict runs the blend experimentally alongside {LABELS[LIVE_MODEL]}.',
+        f'Forecast studies: {FORECAST} and {NEURAL_REPLAY}',
+        f'Project handoff: {DASHBOARD}', f'Finance API: {INVESTMENT}',
+    ], 'Sources · F5 replay · Locked Oct–Nov 2026 weather experiment · Project valuation dashboard')
+
+
+def close(deck: Briefing) -> None:
+    deck.start(background=INK)
+    deck.text(44, 78, 'TOOLKIT WALKTHROUGH', 13, WHITE, bold=True)
+    deck.lines(44, 158, 'Start with', 'one brief', size=47, leading=52, color=WHITE, bold=True, width=390)
+    deck.rect(44, 280, 55, 4, ORANGE)
+    deck.lines(44, 316, 'Open the public solar case.', 'Run it. Review it. Explain it.', size=21, leading=29, color=WHITE, width=388)
+    deck.line(446, 132, 446, 442, ORANGE, 2)
+    deck.text(474, 132, 'What the analyst takes away', 22, WHITE, bold=True, width=438)
+    for y, name, purpose in (
+        (187, 'investment_case.json', 'Exact inputs and saved results'),
+        (247, 'investment_cash_flows.csv', 'Annual energy, sales and cash'),
+        (307, 'investment_sensitivities.csv', 'What changes when assumptions move'),
+        (367, 'investment_memo.md', 'Decision and diligence questions'),
+    ):
+        deck.text(474, y, name, 17, WHITE, bold=True, width=438)
+        deck.text(474, y + 26, purpose, 14, WHITE, width=438)
+    deck.finish([
+        'Open advisory/examples/briefs.md, select the public solar brief, and point Codex to advisory/AGENTS.md.',
+        'Run the bundled valuation with python -m advisory.tools.replay_case --example --output-dir /tmp/advisory-demo. Use a new output directory for each run.',
+        'Open the case JSON and cash-flow CSV side by side. Show where an assumption appears and where its effect can be found. Ask which assumption the listener would verify first.',
+        'Independent manual and general-purpose LLM comparisons are the planned benchmark for the toolkit.',
+        f'Examples: {BRIEFS}', f'Run commands: {TOOLKIT}#tools',
     ], dark=True)
 
-    deck.start('Sources and methods')
-    for i, (slides, topic, links) in enumerate((
-        ('01–02', 'Market value', (('CAISO supply', SUPPLY), ('CAISO OASIS prices', PRICES), ('Capture method', MARKET))),
-        ('03–04', 'Forecasts', (('Locked test results', FORECAST), ('NOAA HRRR', WEATHER), ('Cambium scenarios', CAMBIUM))),
-        ('05–07', 'Project appraisal', (('Assumptions and cash flow', VALUATION), ('Battery methods', WIND_STORAGE))),
-        ('08–09', 'Advisory and demo', (('Toolkit', ADVISORY), ('Pilot reference runs', PILOT), ('Dashboard guide', DASHBOARD))),
+
+def sources(deck: Briefing) -> None:
+    deck.start('Sources and materials')
+    for i, (pages, topic, links) in enumerate((
+        ('01–04', 'Toolkit structure', (('Toolkit index', TOOLKIT), ('Design and review loop', DESIGN))),
+        ('05, 08', 'Case walkthrough', (('Public starting briefs', BRIEFS), ('Investment API', INVESTMENT))),
+        ('06–07', 'Models and tools', (('Dashboard guide', DASHBOARD), ('Weather test', FORECAST), ('Source register', DATA))),
+        ('06–07', 'Public inputs', (('CAISO OASIS', PRICES), ('NOAA HRRR', WEATHER), ('Grid Status MCP', GRID_STATUS))),
     )):
         y = 133 + i * 79
         deck.rect(44, y, 872, 64, PANEL)
-        deck.text(57, y + 18, slides, 18, DARK_ORANGE, bold=True, width=76)
-        deck.text(141, y + 18, topic, 17, bold=True, width=182)
-        for x, (name, url) in zip((334, 554, 738), links):
+        deck.text(57, y + 18, pages, 18, DARK_ORANGE, bold=True, width=78)
+        deck.text(148, y + 18, topic, 17, bold=True, width=177)
+        for x, (name, url) in zip((343, 544, 740), links):
             deck.text(x, y + 20, name, 14, DARK_ORANGE, link=url)
-    deck.finish(['Use the live links for data, methods and case assumptions when questions go beyond the main storyline.'])
+    deck.finish(['Use the links to show a role brief, run the example, or discuss the weather experiment in more depth.'])
 
 
 def build(output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
     evidence = json.loads((ROOT / 'reports/m4/evidence.json').read_text())
-    screen = public_example()
-    deck = Briefing(output, stem='renewables_advisory_lab', title='Renewables Advisory Lab',
-                    subject='Market evidence, project economics and advisory workflow')
-    overview(deck, evidence, screen)
-    market_value(deck, evidence)
-    forecast_test(deck, evidence)
-    forecast_horizons(deck)
-    project_cash(deck, screen)
-    investment_decision(deck, screen)
-    storage_economics(deck, screen)
-    advisory_workflow(deck)
-    demo_and_sources(deck)
+    f5 = load_summary(ROOT)
+    replay_leader = f5['comparison'][0]['model']
+    deck = Briefing(output, stem='renewables_advisory_lab', title='An advisory toolkit for renewable development',
+                    subject='Codex workflow, roles, skills and modeling tools')
+    cover(deck)
+    workspace(deck)
+    org_chart(deck)
+    skill_catalog(deck)
+    workflow(deck)
+    tool_catalog(deck, replay_leader)
+    linked_models(deck, evidence, f5)
+    close(deck)
+    sources(deck)
     deck.save()
 
 

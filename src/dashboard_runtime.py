@@ -7,16 +7,17 @@ from threading import RLock
 _versions = globals().get('_versions', {})
 _lock = globals().get('_lock', RLock())
 _ALLOWED = {
-    'src.battery_dashboard', 'src.finance.grid_prices', 'src.finance.investment',
+    'src.battery', 'src.battery_dashboard', 'src.f5_dashboard', 'src.finance.grid_prices', 'src.finance.investment',
     'src.finance.investment_report', 'src.finance.solar', 'src.investment_dashboard',
     'src.live_forecast', 'src.long_horizon_dashboard', 'src.long_run_forecast',
     'src.m3_dashboard', 'src.m3_extended_dashboard', 'src.m3_replay',
-    'src.m3_replay_dashboard', 'src.market_dashboard', 'src.training_lab',
+    'src.m3_replay_dashboard', 'src.market_dashboard', 'src.next_year_forecast', 'src.training_lab',
     'src.training_lab_dashboard', 'src.valuation_dashboard', 'src.wind_dashboard', 'src.wind_forecast',
 }
 _DEPENDENCIES = {
+    'src.battery_dashboard': ('src.battery',),
     'src.long_run_forecast': ('src.finance.grid_prices',),
-    'src.long_horizon_dashboard': ('src.finance.grid_prices', 'src.long_run_forecast'),
+    'src.long_horizon_dashboard': ('src.finance.grid_prices', 'src.long_run_forecast', 'src.next_year_forecast'),
     'src.finance.investment': ('src.finance.solar',),
     'src.finance.investment_report': ('src.finance.investment',),
     'src.investment_dashboard': ('src.finance.investment_report',),

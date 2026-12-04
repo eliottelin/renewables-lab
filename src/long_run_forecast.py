@@ -107,6 +107,17 @@ class LongRunForecast:
     xgboost_paths: dict[str, GridPriceScenario]
 
 
+def long_run_scorecard(backtest: pd.DataFrame) -> tuple[pd.DataFrame, str | None]:
+    """Summarize MAE by lead. Prefer an ML model if it beats every alternative at each lead."""
+    errors = backtest[[*ML_MODELS, LAST_PRICE]].sub(backtest["Observed proxy"], axis=0).abs()
+    by_lead = errors.groupby(backtest["Lead (years)"])
+    scores = by_lead.mean()
+    winners = scores.columns[scores.rank(axis=1, method="max").eq(1).all()]
+    preferred = str(winners[0]) if len(winners) == 1 and winners[0] in ML_MODELS else None
+    scores["Scored years"] = by_lead.size()
+    return scores, preferred
+
+
 def long_run_forecast(root: Path) -> LongRunForecast:
     history = historical_values(root)
     years = np.arange(MODEL_YEARS[0], MODEL_YEARS[-1] + 1)

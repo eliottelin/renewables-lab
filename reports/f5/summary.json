@@ -1,0 +1,1293 @@
+{
+  "evaluation": "Retrospective chronological replay of previously inspected dates",
+  "weather_experiment_id": "3fd9413ce0c8b945",
+  "torch_version": "2.15.0",
+  "first_delivery_date": "2026-01-01",
+  "last_delivery_date": "2026-11-30",
+  "max_training_days": 730,
+  "neural_parameters": {
+    "channels": 16,
+    "dilations": [
+      1,
+      2,
+      4
+    ],
+    "epochs": 25,
+    "batch_days": 32,
+    "learning_rate": 0.002,
+    "weight_decay": 0.01,
+    "daily_capture_loss_weight": 0.5,
+    "seed": 2025
+  },
+  "missing_actual_dates": [
+    "2026-11-01"
+  ],
+  "periods": {
+    "jan_nov": {
+      "daily_scores": [
+        {
+          "model": "bidirectional_gru",
+          "n": 333,
+          "mae": 6.784947592047036,
+          "rmse": 9.302963157472826,
+          "bias": -0.3772221319421226
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 333,
+          "mae": 6.364678301361766,
+          "rmse": 8.880888221568581,
+          "bias": 0.4772514792103877
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 333,
+          "mae": 6.813912479090713,
+          "rmse": 9.352007793170042,
+          "bias": 0.7040788733586261
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 333,
+          "mae": 6.847674707225674,
+          "rmse": 9.270356767585664,
+          "bias": 0.9785997341462236
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 333,
+          "mae": 8.03241908170733,
+          "rmse": 10.619246498753855,
+          "bias": 0.6762790287866124
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 333,
+          "mae": 9.701389107170835,
+          "rmse": 12.926490224297432,
+          "bias": 0.1344036977718938
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 333,
+          "mae": 6.603705956347966,
+          "rmse": 9.19130337172881,
+          "bias": 0.2504240850621492
+        }
+      ],
+      "hourly_scores": [
+        {
+          "model": "bidirectional_gru",
+          "hours": 7991,
+          "price_mae_usd_per_mwh": 7.507122471441375,
+          "solar_mae_mwh": 1182.1969799235403
+        },
+        {
+          "model": "hourly_transformer",
+          "hours": 7991,
+          "price_mae_usd_per_mwh": 7.294756519524368,
+          "solar_mae_mwh": 907.4956956479197
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "hours": 7991,
+          "price_mae_usd_per_mwh": 8.101033374150672,
+          "solar_mae_mwh": 814.1731520352105
+        },
+        {
+          "model": "temporal_convolution",
+          "hours": 7991,
+          "price_mae_usd_per_mwh": 7.297872684390369,
+          "solar_mae_mwh": 803.2456661143689
+        }
+      ],
+      "neural_vs_daily_mae_reduction_pct": 3.084960709251705,
+      "neural_vs_daily_bootstrap": {
+        "mean_mae_reduction_usd_per_mwh": 0.21020652274274726,
+        "ci95_low": -0.5013406658172841,
+        "ci95_high": 0.9226734070151269,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "neural_vs_hourly_bootstrap": {
+        "mean_mae_reduction_usd_per_mwh": 1.428713125359365,
+        "ci95_low": 0.6860760618934736,
+        "ci95_high": 2.1881149649713936,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "negative_price_hour_days": [
+        {
+          "model": "bidirectional_gru",
+          "n": 123,
+          "mae": 4.9489232208481395,
+          "rmse": 6.689777824035603,
+          "bias": 2.2325176917571494
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 123,
+          "mae": 5.1254709917891725,
+          "rmse": 7.01068961345553,
+          "bias": 4.041564860362667
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 123,
+          "mae": 5.835433325727398,
+          "rmse": 7.884257907834793,
+          "bias": 5.104905320078478
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 123,
+          "mae": 5.503279393152347,
+          "rmse": 7.381919894405484,
+          "bias": 3.4568522121826186
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 123,
+          "mae": 6.355959209137894,
+          "rmse": 7.85352025609541,
+          "bias": 4.478713207444913
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 123,
+          "mae": 6.483561827783437,
+          "rmse": 8.202709646239905,
+          "bias": 3.2685624269768394
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 123,
+          "mae": 4.99985527059193,
+          "rmse": 6.993100924316441,
+          "bias": 2.978224400646855
+        }
+      ],
+      "negative_capture_days": [
+        {
+          "model": "bidirectional_gru",
+          "n": 91,
+          "mae": 5.010857198630748,
+          "rmse": 6.484334291681461,
+          "bias": 2.6350930514035937
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 91,
+          "mae": 5.242028809320148,
+          "rmse": 7.047396451991539,
+          "bias": 4.086419959257422
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 91,
+          "mae": 5.691021517796261,
+          "rmse": 7.505648594913585,
+          "bias": 4.998776536737033
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 91,
+          "mae": 5.510258114344657,
+          "rmse": 7.2902170463089755,
+          "bias": 3.3473987153892195
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 91,
+          "mae": 6.227872233215429,
+          "rmse": 7.813975210944677,
+          "bias": 4.701559833829915
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 91,
+          "mae": 6.315387869853292,
+          "rmse": 8.14694668182272,
+          "bias": 4.0384491653538355
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 91,
+          "mae": 5.327187739987868,
+          "rmse": 7.324294192382471,
+          "bias": 3.1740633817778123
+        }
+      ],
+      "negative_capture_alerts": [
+        {
+          "model": "bidirectional_gru",
+          "alerts": 79,
+          "correct_alerts": 68,
+          "false_alerts": 11,
+          "missed_days": 23
+        },
+        {
+          "model": "cnn_daily_blend",
+          "alerts": 62,
+          "correct_alerts": 61,
+          "false_alerts": 1,
+          "missed_days": 30
+        },
+        {
+          "model": "daily_xgb_weather",
+          "alerts": 63,
+          "correct_alerts": 59,
+          "false_alerts": 4,
+          "missed_days": 32
+        },
+        {
+          "model": "hourly_transformer",
+          "alerts": 71,
+          "correct_alerts": 65,
+          "false_alerts": 6,
+          "missed_days": 26
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "alerts": 68,
+          "correct_alerts": 58,
+          "false_alerts": 10,
+          "missed_days": 33
+        },
+        {
+          "model": "latest_weekly_blend",
+          "alerts": 82,
+          "correct_alerts": 63,
+          "false_alerts": 19,
+          "missed_days": 28
+        },
+        {
+          "model": "temporal_convolution",
+          "alerts": 65,
+          "correct_alerts": 60,
+          "false_alerts": 5,
+          "missed_days": 31
+        }
+      ]
+    },
+    "oct_nov": {
+      "daily_scores": [
+        {
+          "model": "bidirectional_gru",
+          "n": 60,
+          "mae": 8.977304611417841,
+          "rmse": 11.089178011070535,
+          "bias": 3.4773450306539604
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 60,
+          "mae": 8.121784589671673,
+          "rmse": 10.433604862012764,
+          "bias": 3.0412799156580026
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 60,
+          "mae": 8.541562506591118,
+          "rmse": 10.804486021509872,
+          "bias": 3.7235972265035757
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 60,
+          "mae": 8.721384180216754,
+          "rmse": 10.894138588865951,
+          "bias": 3.8569776523422914
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 60,
+          "mae": 9.907641836242451,
+          "rmse": 12.21247741047199,
+          "bias": 3.261070628091951
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 60,
+          "mae": 10.861905856873497,
+          "rmse": 13.784798259833947,
+          "bias": 0.6179864630568014
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 60,
+          "mae": 8.322718021889619,
+          "rmse": 10.59085931988279,
+          "bias": 2.358962604812428
+        }
+      ],
+      "hourly_scores": [
+        {
+          "model": "bidirectional_gru",
+          "hours": 1440,
+          "price_mae_usd_per_mwh": 8.629237708339057,
+          "solar_mae_mwh": 1096.358581995081
+        },
+        {
+          "model": "hourly_transformer",
+          "hours": 1440,
+          "price_mae_usd_per_mwh": 8.670557248127196,
+          "solar_mae_mwh": 839.1664044415509
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "hours": 1440,
+          "price_mae_usd_per_mwh": 9.590070321379132,
+          "solar_mae_mwh": 755.1591198055831
+        },
+        {
+          "model": "temporal_convolution",
+          "hours": 1440,
+          "price_mae_usd_per_mwh": 9.525660554119534,
+          "solar_mae_mwh": 840.2941480848524
+        }
+      ],
+      "neural_vs_daily_mae_reduction_pct": 2.5621130154187544,
+      "neural_vs_daily_bootstrap": {
+        "mean_mae_reduction_usd_per_mwh": 0.21884448470149875,
+        "ci95_low": -1.1710314811175082,
+        "ci95_high": 1.6720299367365345,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "neural_vs_hourly_bootstrap": {
+        "mean_mae_reduction_usd_per_mwh": 1.5849238143528315,
+        "ci95_low": -0.49474024521091703,
+        "ci95_high": 3.6909649486867115,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "negative_price_hour_days": [
+        {
+          "model": "bidirectional_gru",
+          "n": 6,
+          "mae": 16.205012461615997,
+          "rmse": 17.605416602741894,
+          "bias": 16.205012461615997
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 6,
+          "mae": 17.235647923673262,
+          "rmse": 18.44381739960873,
+          "bias": 17.235647923673262
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 6,
+          "mae": 18.840561268112253,
+          "rmse": 20.359747167284073,
+          "bias": 18.840561268112253
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 6,
+          "mae": 17.801949254207575,
+          "rmse": 18.497120247075497,
+          "bias": 17.801949254207575
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 6,
+          "mae": 15.014433333560726,
+          "rmse": 15.663083106504903,
+          "bias": 15.014433333560726
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 6,
+          "mae": 9.44623694771371,
+          "rmse": 10.667441358625622,
+          "bias": 9.44623694771371
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 6,
+          "mae": 15.630734579234272,
+          "rmse": 16.802646850800183,
+          "bias": 15.630734579234272
+        }
+      ],
+      "negative_capture_days": [
+        {
+          "model": "bidirectional_gru",
+          "n": 2,
+          "mae": 16.567326584121403,
+          "rmse": 17.094750958354524,
+          "bias": 16.567326584121403
+        },
+        {
+          "model": "cnn_daily_blend",
+          "n": 2,
+          "mae": 21.780754930115656,
+          "rmse": 22.21752199262233,
+          "bias": 21.780754930115656
+        },
+        {
+          "model": "daily_xgb_weather",
+          "n": 2,
+          "mae": 22.92333910903034,
+          "rmse": 23.506024076051705,
+          "bias": 22.92333910903034
+        },
+        {
+          "model": "hourly_transformer",
+          "n": 2,
+          "mae": 21.04854611509798,
+          "rmse": 21.134444862168873,
+          "bias": 21.04854611509798
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "n": 2,
+          "mae": 16.792858849834992,
+          "rmse": 17.639237007155415,
+          "bias": 16.792858849834992
+        },
+        {
+          "model": "latest_weekly_blend",
+          "n": 2,
+          "mae": 14.740136175809202,
+          "rmse": 15.0372315710021,
+          "bias": 14.740136175809202
+        },
+        {
+          "model": "temporal_convolution",
+          "n": 2,
+          "mae": 20.638170751200967,
+          "rmse": 20.94400451310794,
+          "bias": 20.638170751200967
+        }
+      ],
+      "negative_capture_alerts": [
+        {
+          "model": "bidirectional_gru",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "cnn_daily_blend",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "daily_xgb_weather",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "hourly_transformer",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "hourly_xgb_matched",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "latest_weekly_blend",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        },
+        {
+          "model": "temporal_convolution",
+          "alerts": 0,
+          "correct_alerts": 0,
+          "false_alerts": 0,
+          "missed_days": 2
+        }
+      ]
+    }
+  },
+  "monthly_scores": [
+    {
+      "month": "2026-01",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 10.903048858283954,
+      "rmse": 14.779774798071768,
+      "bias": -5.610510497464353
+    },
+    {
+      "month": "2026-01",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 9.034861703259935,
+      "rmse": 13.07594057391203,
+      "bias": -4.229252336269313
+    },
+    {
+      "month": "2026-01",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 8.405139108980316,
+      "rmse": 11.983570093190673,
+      "bias": -3.5321462095311786
+    },
+    {
+      "month": "2026-01",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 10.883417550769947,
+      "rmse": 14.507930013378619,
+      "bias": -1.4872210293729367
+    },
+    {
+      "month": "2026-01",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 11.426847883621502,
+      "rmse": 14.561837766462169,
+      "bias": -3.3395170224080504
+    },
+    {
+      "month": "2026-01",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 13.125881558015452,
+      "rmse": 15.691101039397838,
+      "bias": -0.38847419957449947
+    },
+    {
+      "month": "2026-01",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 10.026823250747935,
+      "rmse": 14.460005764441922,
+      "bias": -4.9263584630074435
+    },
+    {
+      "month": "2026-02",
+      "model": "bidirectional_gru",
+      "n": 28,
+      "mae": 5.917490679352779,
+      "rmse": 7.30634288431411,
+      "bias": -0.8622043565719961
+    },
+    {
+      "month": "2026-02",
+      "model": "cnn_daily_blend",
+      "n": 28,
+      "mae": 5.9658542411648146,
+      "rmse": 7.051072188466066,
+      "bias": 1.2199803865023144
+    },
+    {
+      "month": "2026-02",
+      "model": "daily_xgb_weather",
+      "n": 28,
+      "mae": 5.372502349749354,
+      "rmse": 6.5379124270929845,
+      "bias": -0.14620150149010921
+    },
+    {
+      "month": "2026-02",
+      "model": "hourly_transformer",
+      "n": 28,
+      "mae": 6.192019937075668,
+      "rmse": 7.259991292594833,
+      "bias": 1.9442818231854708
+    },
+    {
+      "month": "2026-02",
+      "model": "hourly_xgb_matched",
+      "n": 28,
+      "mae": 8.567175079266615,
+      "rmse": 10.270021981000198,
+      "bias": -1.0668118917557214
+    },
+    {
+      "month": "2026-02",
+      "model": "latest_weekly_blend",
+      "n": 28,
+      "mae": 11.481668556667781,
+      "rmse": 13.840375550537146,
+      "bias": 4.572574418246688
+    },
+    {
+      "month": "2026-02",
+      "model": "temporal_convolution",
+      "n": 28,
+      "mae": 6.93051073204313,
+      "rmse": 8.169819658928578,
+      "bias": 2.5861622744947383
+    },
+    {
+      "month": "2026-03",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 4.953566209689763,
+      "rmse": 6.104098969263411,
+      "bias": -1.606616091039437
+    },
+    {
+      "month": "2026-03",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 4.387828165960053,
+      "rmse": 6.015845869120162,
+      "bias": 1.0109281912548858
+    },
+    {
+      "month": "2026-03",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 4.6965005385928125,
+      "rmse": 6.481566049069444,
+      "bias": 0.906270286734033
+    },
+    {
+      "month": "2026-03",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 3.8959104708325154,
+      "rmse": 5.253063606307671,
+      "bias": -0.6113337355300382
+    },
+    {
+      "month": "2026-03",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 6.541363111710357,
+      "rmse": 7.973429353328261,
+      "bias": -1.408550828012389
+    },
+    {
+      "month": "2026-03",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 5.857300531558802,
+      "rmse": 7.724820224077204,
+      "bias": -1.3886940328429869
+    },
+    {
+      "month": "2026-03",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 4.397065529934961,
+      "rmse": 5.945581691742831,
+      "bias": 1.1155860957757393
+    },
+    {
+      "month": "2026-04",
+      "model": "bidirectional_gru",
+      "n": 30,
+      "mae": 3.9817342935473428,
+      "rmse": 4.7320549233503515,
+      "bias": 0.05962963324278921
+    },
+    {
+      "month": "2026-04",
+      "model": "cnn_daily_blend",
+      "n": 30,
+      "mae": 3.821620136399455,
+      "rmse": 4.582217715833894,
+      "bias": 1.6657282925630421
+    },
+    {
+      "month": "2026-04",
+      "model": "daily_xgb_weather",
+      "n": 30,
+      "mae": 4.368378693652503,
+      "rmse": 5.45849741841259,
+      "bias": 3.5243457239314107
+    },
+    {
+      "month": "2026-04",
+      "model": "hourly_transformer",
+      "n": 30,
+      "mae": 3.7525796852010624,
+      "rmse": 5.426730000181647,
+      "bias": -0.3687271137172379
+    },
+    {
+      "month": "2026-04",
+      "model": "hourly_xgb_matched",
+      "n": 30,
+      "mae": 4.456736385562755,
+      "rmse": 5.532071123331208,
+      "bias": 2.346803413964901
+    },
+    {
+      "month": "2026-04",
+      "model": "latest_weekly_blend",
+      "n": 30,
+      "mae": 5.534251148126286,
+      "rmse": 7.742562469664829,
+      "bias": 2.6553262278580285
+    },
+    {
+      "month": "2026-04",
+      "model": "temporal_convolution",
+      "n": 30,
+      "mae": 3.7699377994454353,
+      "rmse": 5.060220462541138,
+      "bias": -0.19288913880532774
+    },
+    {
+      "month": "2026-05",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 5.49723191106667,
+      "rmse": 7.076642427372674,
+      "bias": 2.804849543213041
+    },
+    {
+      "month": "2026-05",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 4.956254526867486,
+      "rmse": 6.399873848300479,
+      "bias": 3.594031253033167
+    },
+    {
+      "month": "2026-05",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 5.440475754863848,
+      "rmse": 6.759864290102254,
+      "bias": 4.06000941948704
+    },
+    {
+      "month": "2026-05",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 6.814796145182837,
+      "rmse": 8.069126134365822,
+      "bias": 5.7146664062128965
+    },
+    {
+      "month": "2026-05",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 5.459788868814625,
+      "rmse": 6.752131566228692,
+      "bias": 2.6953324107674455
+    },
+    {
+      "month": "2026-05",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 6.124375747980803,
+      "rmse": 7.6354517137834845,
+      "bias": 0.008262582384430157
+    },
+    {
+      "month": "2026-05",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 4.9659531323352475,
+      "rmse": 6.673663346823796,
+      "bias": 3.1280530865792966
+    },
+    {
+      "month": "2026-06",
+      "model": "bidirectional_gru",
+      "n": 30,
+      "mae": 4.589489041919262,
+      "rmse": 5.8482052348883204,
+      "bias": -0.37516513569785903
+    },
+    {
+      "month": "2026-06",
+      "model": "cnn_daily_blend",
+      "n": 30,
+      "mae": 4.80720617351734,
+      "rmse": 5.860508613401632,
+      "bias": 3.061893523465335
+    },
+    {
+      "month": "2026-06",
+      "model": "daily_xgb_weather",
+      "n": 30,
+      "mae": 6.824854701307097,
+      "rmse": 8.266697391116459,
+      "bias": 6.468602323135152
+    },
+    {
+      "month": "2026-06",
+      "model": "hourly_transformer",
+      "n": 30,
+      "mae": 5.029389075349576,
+      "rmse": 5.833605192028117,
+      "bias": 2.0748936006285743
+    },
+    {
+      "month": "2026-06",
+      "model": "hourly_xgb_matched",
+      "n": 30,
+      "mae": 7.105108673578324,
+      "rmse": 8.47260523085329,
+      "bias": 5.899113031296949
+    },
+    {
+      "month": "2026-06",
+      "model": "latest_weekly_blend",
+      "n": 30,
+      "mae": 8.831280092458227,
+      "rmse": 10.193622660244637,
+      "bias": -1.070448763863726
+    },
+    {
+      "month": "2026-06",
+      "model": "temporal_convolution",
+      "n": 30,
+      "mae": 4.340655781429112,
+      "rmse": 5.390388435286682,
+      "bias": -0.3448152762044806
+    },
+    {
+      "month": "2026-07",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 6.033272997321189,
+      "rmse": 6.939202471424635,
+      "bias": -5.143820747553701
+    },
+    {
+      "month": "2026-07",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 5.3348483827104625,
+      "rmse": 6.562564727013838,
+      "bias": -3.5914773941059566
+    },
+    {
+      "month": "2026-07",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 6.505405003322826,
+      "rmse": 8.007190264503704,
+      "bias": -4.60413263044969
+    },
+    {
+      "month": "2026-07",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 5.441391495245573,
+      "rmse": 6.862065036314571,
+      "bias": -3.693178470295468
+    },
+    {
+      "month": "2026-07",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 6.902142187030105,
+      "rmse": 7.860977299019348,
+      "bias": -4.27374309844705
+    },
+    {
+      "month": "2026-07",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 8.328283064116526,
+      "rmse": 9.931639372464375,
+      "bias": -6.338584875555009
+    },
+    {
+      "month": "2026-07",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 5.058943235889023,
+      "rmse": 6.295073630389344,
+      "bias": -2.578822157762226
+    },
+    {
+      "month": "2026-08",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 7.595580081033099,
+      "rmse": 11.280980724071139,
+      "bias": -0.8997508166216825
+    },
+    {
+      "month": "2026-08",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 7.493234909302772,
+      "rmse": 11.650032204119652,
+      "bias": -2.9338492740684354
+    },
+    {
+      "month": "2026-08",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 8.136258399188472,
+      "rmse": 12.82557099718489,
+      "bias": -5.541324070770067
+    },
+    {
+      "month": "2026-08",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 7.855402766197723,
+      "rmse": 11.136146101756296,
+      "bias": -0.43048315500577006
+    },
+    {
+      "month": "2026-08",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 7.282901973040421,
+      "rmse": 11.516286956769788,
+      "bias": -2.6625504684363754
+    },
+    {
+      "month": "2026-08",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 9.677174279910528,
+      "rmse": 14.035425232847148,
+      "bias": -1.4375777602581583
+    },
+    {
+      "month": "2026-08",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 8.18616936977332,
+      "rmse": 11.543940201414541,
+      "bias": -0.3263744773668033
+    },
+    {
+      "month": "2026-09",
+      "model": "bidirectional_gru",
+      "n": 30,
+      "mae": 7.115304353382714,
+      "rmse": 10.538500812468266,
+      "bias": 0.7827807391717861
+    },
+    {
+      "month": "2026-09",
+      "model": "cnn_daily_blend",
+      "n": 30,
+      "mae": 7.960141086397545,
+      "rmse": 10.716490636364169,
+      "bias": -0.2967317100170675
+    },
+    {
+      "month": "2026-09",
+      "model": "daily_xgb_weather",
+      "n": 30,
+      "mae": 8.053829818219139,
+      "rmse": 11.137819112097503,
+      "bias": -0.4867116263880057
+    },
+    {
+      "month": "2026-09",
+      "model": "hourly_transformer",
+      "n": 30,
+      "mae": 7.951284478780659,
+      "rmse": 10.667396310455263,
+      "bias": 0.15214053924508508
+    },
+    {
+      "month": "2026-09",
+      "model": "hourly_xgb_matched",
+      "n": 30,
+      "mae": 10.919880842985647,
+      "rmse": 14.82524014841026,
+      "bias": 3.022993923811953
+    },
+    {
+      "month": "2026-09",
+      "model": "latest_weekly_blend",
+      "n": 30,
+      "mae": 16.329736461406654,
+      "rmse": 21.219162775089917,
+      "bias": 4.2665317601709685
+    },
+    {
+      "month": "2026-09",
+      "model": "temporal_convolution",
+      "n": 30,
+      "mae": 8.353843471598548,
+      "rmse": 10.916594313575917,
+      "bias": -0.10675179364612977
+    },
+    {
+      "month": "2026-10",
+      "model": "bidirectional_gru",
+      "n": 31,
+      "mae": 7.400464549908524,
+      "rmse": 9.07521253033458,
+      "bias": -2.5450563817151863
+    },
+    {
+      "month": "2026-10",
+      "model": "cnn_daily_blend",
+      "n": 31,
+      "mae": 7.411501203585206,
+      "rmse": 9.641545787979059,
+      "bias": -2.149878353621855
+    },
+    {
+      "month": "2026-10",
+      "model": "daily_xgb_weather",
+      "n": 31,
+      "mae": 7.235708696942196,
+      "rmse": 9.274824731533277,
+      "bias": -1.7496703425063544
+    },
+    {
+      "month": "2026-10",
+      "model": "hourly_transformer",
+      "n": 31,
+      "mae": 7.852377136128774,
+      "rmse": 9.631098934041638,
+      "bias": -1.4702174716052863
+    },
+    {
+      "month": "2026-10",
+      "model": "hourly_xgb_matched",
+      "n": 31,
+      "mae": 11.597525437374395,
+      "rmse": 14.07333075532035,
+      "bias": 0.5840273518629882
+    },
+    {
+      "month": "2026-10",
+      "model": "latest_weekly_blend",
+      "n": 31,
+      "mae": 13.03386822922191,
+      "rmse": 16.423842199900353,
+      "bias": -1.8001684694475246
+    },
+    {
+      "month": "2026-10",
+      "model": "temporal_convolution",
+      "n": 31,
+      "mae": 8.619762305848296,
+      "rmse": 10.655524778509967,
+      "bias": -2.550086364737357
+    },
+    {
+      "month": "2026-11",
+      "model": "bidirectional_gru",
+      "n": 29,
+      "mae": 10.66289226337608,
+      "rmse": 12.898874825401096,
+      "bias": 9.915084471462361
+    },
+    {
+      "month": "2026-11",
+      "model": "cnn_daily_blend",
+      "n": 29,
+      "mae": 8.881053036867554,
+      "rmse": 11.218619166928033,
+      "bias": 8.59044910006061
+    },
+    {
+      "month": "2026-11",
+      "model": "daily_xgb_weather",
+      "n": 29,
+      "mae": 9.937475199664105,
+      "rmse": 12.229869460379302,
+      "bias": 9.574331524410738
+    },
+    {
+      "month": "2026-11",
+      "model": "hourly_transformer",
+      "n": 29,
+      "mae": 9.650322744586662,
+      "rmse": 12.099352032534714,
+      "bias": 9.551565543458667
+    },
+    {
+      "month": "2026-11",
+      "model": "hourly_xgb_matched",
+      "n": 29,
+      "mae": 8.101214538480715,
+      "rmse": 9.841604990828134,
+      "bias": 6.1227375785436005
+    },
+    {
+      "month": "2026-11",
+      "model": "latest_weekly_blend",
+      "n": 29,
+      "mae": 8.54015297608726,
+      "rmse": 10.237219808864465,
+      "bias": 3.202910701251081
+    },
+    {
+      "month": "2026-11",
+      "model": "temporal_convolution",
+      "n": 29,
+      "mae": 8.005187925244138,
+      "rmse": 10.521294679976663,
+      "bias": 7.606566675710475
+    }
+  ],
+  "gate": {
+    "five_percent_mae_reduction": false,
+    "bootstrap_lower_bound_positive": false,
+    "lower_error_in_both_october_and_november": false
+  },
+  "comparison": [
+    {
+      "model": "cnn_daily_blend",
+      "rank": 1,
+      "role": "replay",
+      "mae_reduction_pct": 6.592896212087762,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": 0.44923417772894914,
+        "ci95_low": 0.06291873207434526,
+        "ci95_high": 0.8269629571651452,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    },
+    {
+      "model": "temporal_convolution",
+      "rank": 2,
+      "role": "replay",
+      "mae_reduction_pct": 3.084960709251705,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": 0.21020652274274726,
+        "ci95_low": -0.5013406658172841,
+        "ci95_high": 0.9226734070151269,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    },
+    {
+      "model": "bidirectional_gru",
+      "rank": 3,
+      "role": "replay",
+      "mae_reduction_pct": 0.42508451836678063,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": 0.02896488704367826,
+        "ci95_low": -0.6085914875696221,
+        "ci95_high": 0.6952252722490982,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    },
+    {
+      "model": "daily_xgb_weather",
+      "rank": 4,
+      "role": "live default"
+    },
+    {
+      "model": "hourly_transformer",
+      "rank": 5,
+      "role": "replay",
+      "mae_reduction_pct": -0.495489606574262,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": -0.033762228134960014,
+        "ci95_low": -0.7325689886803793,
+        "ci95_high": 0.6718669660600642,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    },
+    {
+      "model": "hourly_xgb_matched",
+      "rank": 6,
+      "role": "replay",
+      "mae_reduction_pct": -17.882627731949107,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": -1.2185066026166178,
+        "ci95_low": -2.0729331386030836,
+        "ci95_high": -0.38045855354060076,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    },
+    {
+      "model": "latest_weekly_blend",
+      "rank": 7,
+      "role": "replay",
+      "mae_reduction_pct": -42.376191900625095,
+      "paired_vs_daily": {
+        "mean_mae_reduction_usd_per_mwh": -2.887476628080121,
+        "ci95_low": -4.328767619661284,
+        "ci95_high": -1.4695878968896339,
+        "block_days": 7,
+        "repetitions": 2000
+      },
+      "wins_both_recent_months": false,
+      "advance_to_holdout": false
+    }
+  ],
+  "fallback_days": {
+    "bidirectional_gru": 0,
+    "cnn_daily_blend": 0,
+    "daily_xgb_weather": 0,
+    "hourly_transformer": 0,
+    "hourly_xgb_matched": 0,
+    "latest_weekly_blend": 0,
+    "temporal_convolution": 0
+  },
+  "models": {
+    "temporal_convolution": {
+      "channels": 16,
+      "kernel_size": 3,
+      "dilations": [
+        1,
+        2,
+        4
+      ]
+    },
+    "bidirectional_gru": {
+      "layers": 1,
+      "hidden_per_direction": 8,
+      "bidirectional": true
+    },
+    "hourly_transformer": {
+      "layers": 1,
+      "channels": 16,
+      "attention_heads": 2,
+      "feedforward_width": 32,
+      "dropout": 0.0
+    },
+    "cnn_daily_blend": {
+      "temporal_convolution": 0.5,
+      "daily_xgb_weather": 0.5
+    }
+  },
+  "software": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pyarrow": "26.0.1"
+  },
+  "source_sha256": {
+    "data/processed/m3_weather_v1/all_hourly.parquet": "fb75095ae62a3c6f71bc28dd571d0b9db75ec0fa0e7fe883eb3c7bfdf8aa2991",
+    "data/processed/m3_weather_v1/predictions.csv": "6d5c9934d752120021c7018c76fa8c8b4cce0399f117077d42c3c720d365acb0"
+  },
+  "outputs": {
+    "daily_predictions.parquet": "5b5aa913a08a32942ca4cd2457218b1ecd65204237f78868985315fbbcb352bd",
+    "hourly_predictions.parquet": "6dda513ee7b1bd181c8924f34ad879dfa7a61551c6951b3cd5b63f48cf766480",
+    "forecast_errors.png": "afa9b371ec3f7aad30b0ed608dcef13aafacf62d9c804b67d8dddd0863f32e8f"
+  }
+}

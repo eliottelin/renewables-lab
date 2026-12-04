@@ -114,10 +114,14 @@ def settle(charge, discharge, prices, battery):
     }).assign(energy_margin_usd=lambda frame: frame.gross_arbitrage_usd-frame.wear_usd)
 
 
-def simulate(hourly, start, days, battery, spread=1.0):
+def simulate(hourly, start, days, battery, spread=1.0, *, forecast_prices: pd.Series | None = None):
     """Fix the forecast plan before settlement. Score each strategy on common days."""
     if not isinstance(hourly.index, pd.DatetimeIndex) or hourly.index.tz is None or not hourly.index.is_unique:
         raise ValueError('Use unique, timezone-aware hourly prices.')
+    if forecast_prices is not None:
+        index = forecast_prices.index
+        if not isinstance(index, pd.DatetimeIndex) or index.tz is None or not index.is_unique:
+            raise ValueError('Use unique, timezone-aware hourly forecast prices.')
     if not np.isfinite(spread) or spread < 0 or not 1 <= days <= 31:
         raise ValueError('Use 1–31 days and a finite, nonnegative spread multiplier.')
     plans = []
@@ -125,7 +129,8 @@ def simulate(hourly, start, days, battery, spread=1.0):
     for day in pd.date_range(start, periods=days, freq='D'):
         index = expected_index(f'{day:%Y-%m-%d}', f'{day + pd.DateOffset(days=1):%Y-%m-%d}', 'h')
         realized = hourly.reindex(index).to_numpy(float)
-        forecast = past_price_profile(hourly, day, index)
+        forecast = (past_price_profile(hourly, day, index) if forecast_prices is None
+                    else forecast_prices.reindex(index).to_numpy(float))
         if not (np.isfinite(realized).all() and np.isfinite(forecast).all()):
             skipped.append(day.strftime('%Y-%m-%d'))
             continue

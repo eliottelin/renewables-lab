@@ -1,6 +1,6 @@
 # Renewables Advisory Lab
 
-Explore what solar and wind earn in CAISO's wholesale market, test ways to forecast that value, and see how prices flow into an illustrative solar investment case.
+Renewables Advisory Lab packages Codex roles, skills, public data and Python tools to turn renewable development briefs into reviewable investment cases. It connects capture-price forecasts to an energy and finance model so analysts can test how prices, contracts and costs affect cash flow and payback.
 
 **Capture price** is the average wholesale price weighted by exported MWh. The market study combines CAISO-wide output with hub prices, typically SP15 day-ahead prices. Use it as a regional benchmark for generation timing.
 
@@ -8,9 +8,9 @@ Explore what solar and wind earn in CAISO's wholesale market, test ways to forec
 
 | I want to | Open |
 |---|---|
-| Present the whole project | [Slide PDF](reports/project/renewables_advisory_lab.pdf) · [Editable PowerPoint](reports/project/renewables_advisory_lab.pptx) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md) |
+| Present the advisory toolkit | [Slide PDF](reports/project/renewables_advisory_lab.pdf) · [Editable PowerPoint](reports/project/renewables_advisory_lab.pptx) · [Presenter brief](docs/PROJECT_PRESENTER_BRIEF.md) |
 | See what the market analysis found | [Market review](reports/m2_review.html) or [findings memo](reports/M2_FINDINGS.md) |
-| Compare forecast accuracy | [Forecast review](reports/m3_weather_review.html) or [model findings](reports/M3_WEATHER_FINDINGS.md) |
+| Compare forecast accuracy | [F5 model comparison](reports/f5/forecast_errors.png) · [Weather study](reports/m3_weather_review.html) |
 | Walk through a solar investment | [Committee briefing](reports/phase2/investment_briefing.pdf) or [presenter notes](docs/P2_PRESENTER_BRIEF.md) |
 | Try an advisory case in Codex | [Advisory pilot](advisory/README.md) and [two public briefs](advisory/examples/briefs.md) |
 
@@ -56,7 +56,7 @@ LOKY_MAX_CPU_COUNT=1 python -m pytest -q
 
 The suite covers market and forecast calculations, project economics, app flows, and advisory case replay. Tests that require local histories skip when the relevant files are unavailable. The [briefing build guide](docs/M4_DELIVERABLES.md#reproduce-the-briefing) explains how to regenerate slides from bundled evidence.
 
-To rebuild the project overview slides, install `python-pptx` and `reportlab`, then run `python scripts/build_project_briefing.py`. The build uses the bundled Phase 1 evidence and the public investment case.
+To rebuild the advisory toolkit slides, install `python-pptx` and `reportlab`, then run `python scripts/build_project_briefing.py`. The build uses the bundled forecast evidence.
 
 | Path | Contents |
 |---|---|

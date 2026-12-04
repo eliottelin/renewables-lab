@@ -69,7 +69,7 @@ def fit_forecast(daily, day, baseline_name, use_weather=True):
             'actuals_through': cutoff.strftime('%Y-%m-%d'), 'last_training_label': train.index.max().strftime('%Y-%m-%d')}
 
 
-def load_live_inputs(root, day, *, include_weather=True):
+def load_live_inputs(root, day, *, include_weather=True, include_hourly=False):
     """Acquire inputs through D−3 and validate the original weather run when requested."""
     from src.weather_artifacts import load_study
     from src.live_weather import weather_for_day
@@ -96,6 +96,7 @@ def load_live_inputs(root, day, *, include_weather=True):
     cutoff = day-pd.DateOffset(days=3)
     start = saved.index.max()+pd.DateOffset(days=1)
     updates = None
+    raw_updates = None
     if start <= cutoff:
         if (cutoff-start).days > 90:
             raise ValueError('Historical inputs need more than 90 days of backfill; update the live cache offline first')
@@ -104,7 +105,8 @@ def load_live_inputs(root, day, *, include_weather=True):
         if quality['source_errors']:
             raise ValueError('Recent CAISO data download failed; retry after the source recovers')
         source_folder = workspace/'data/processed'/f'{start:%Y-%m-%d}_{end:%Y-%m-%d}'
-        updates = daily_outcomes(pd.read_parquet(source_folder/'hourly.parquet'))
+        raw_updates = pd.read_parquet(source_folder/'hourly.parquet')
+        updates = daily_outcomes(raw_updates)
         input_records['caiso'] = json.loads((source_folder/'manifest.json').read_text())
         for date in pd.date_range(start, cutoff) if use_weather else []:
             frame, record, historical_grid = weather_for_day(workspace, date)
@@ -114,6 +116,22 @@ def load_live_inputs(root, day, *, include_weather=True):
             if historical_grid and not input_records['grid']:
                 input_records['grid'] = historical_grid
     daily = prepare_daily(saved, updates, day, weather_by_day)
+    if include_hourly:
+        from src.solar_model_use import prepare_hourly_tail
+
+        archived = pd.read_parquet(folder/'all_hourly.parquet')
+        archived = archived.loc[archived.delivery_date.lt(f'{day:%Y-%m-%d}')].copy()
+        end_eligible = archived.delivery_date.le(f'{cutoff:%Y-%m-%d}')
+        archived.loc[~end_eligible, ['actual_price', 'actual_solar']] = np.nan
+        hourly = None
+        if use_weather:
+            raw = archived.loc[end_eligible, ['actual_price', 'actual_solar']].rename(
+                columns={'actual_price': 'lmp_usd_per_mwh', 'actual_solar': 'solar_mwh_export'})
+            if raw_updates is not None:
+                raw = pd.concat([raw, raw_updates])
+            new_rows = prepare_hourly_tail(raw, daily, min(start, day), day, weather_by_day)
+            hourly = pd.concat([archived.loc[archived.index < new_rows.index.min()], new_rows])
+        return daily, lock, manifest, use_weather, weather_errors, input_records, hourly
     return daily, lock, manifest, use_weather, weather_errors, input_records
 
 

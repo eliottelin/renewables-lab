@@ -35,7 +35,15 @@ if results.open:
         if tech == 'Wind':
             ui_module('src.wind_dashboard').render(ROOT)
         else:
-            ui_module('src.m3_extended_dashboard').render(ROOT)
+            f5 = ui_module('src.f5_dashboard')
+            views = {'f5': 'Advanced models (F5)', 'weather': 'Weather study'}
+            view = st.segmented_control('Solar results', list(views), format_func=views.__getitem__,
+                                        default='f5' if f5.has_results(ROOT) else 'weather',
+                                        required=True, key='solar_results_view', persist_state='session')
+            if view == 'f5':
+                f5.render(ROOT)
+            else:
+                ui_module('src.m3_extended_dashboard').render(ROOT)
 if market.open:
     with market:
         ui_module("src.market_dashboard").render(ROOT)

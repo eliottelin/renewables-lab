@@ -2,8 +2,8 @@
 
 Updated: 2026-12-03
 Status: Phase 1 checkpoint is on GitHub. The Phase 2 investment workflow and briefing have been validated and reviewed.
-Current working scope: **P3-M1–M2** — Workflow evaluation and advisory toolkit
-Current focus: Design the advisory workflow and benchmark how much it improves a public-data solar investment screen.
+Current working scope: **F4** — forecast ranges and hourly storage scenarios
+Current focus: Review empirical range coverage and the solar-only dispatch replay before moving to an advanced architecture.
 
 ## How to use this tracker
 - Update checkboxes only after the task's output has been tested or inspected.
@@ -174,7 +174,7 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 
 ### M4 — Commercial deliverable and Phase 3 interface
 - [x] **P2-M4-T01** Add Project valuation to the existing Streamlit app alongside the energy views, with editable scenarios and downloadable assumption/result tables.
-  - Available for review in **Project valuation**. Compare contracts or run a price-by-cost sensitivity, then inspect cash flow, payback thresholds and loan coverage. **Predict next year** compares monthly ML with a seasonal baseline and passes an annual price into year one. **Forecast project years** compares Ridge, XGBoost and Cambium with annual and monthly views, and carries a selected annual path into valuation. The market view can also pass a complete SP15 solar window as a year-one price scenario. [Walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit)
+  - Available for review in **Project valuation**. Compare contracts or run a price-by-cost sensitivity, then inspect cash flow, payback thresholds and loan coverage. **Predict next year** compares Ridge, XGBoost and a seasonal baseline and passes an annual price into year one. **Forecast project years** compares Ridge, XGBoost and Cambium with annual and monthly views, and carries a selected annual path into valuation. The market view can also pass a complete SP15 solar window as a year-one price scenario. [Walkthrough](docs/P2_SOLAR_CASE.md#run-in-streamlit)
 - [x] **P2-M4-T02** Make a five-slide investment committee-style briefing with supporting source notes.
 - [x] **P2-M4-T03** Package key calculations as well-tested Python functions callable by future AI agents.
 - [x] **P2-M4-T04** Document APIs, input validation, allowed parameter ranges and error handling.
@@ -192,7 +192,7 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 
 **Toolkit pilot:** The student approved the setup with six agent role briefs, seven skills including MBB slides, runnable market and investment tools, and a dated public source register. The case briefs and reference results support M1 evaluation. [Advisory pilot](advisory/README.md) · [Toolkit design](docs/P3_ADVISORY_TOOLKIT.md)
 
-**Project overview:** The [cross-phase slides](reports/project/renewables_advisory_lab.pdf) and [presenter brief](docs/PROJECT_PRESENTER_BRIEF.md) connect the market analysis, valuation case and advisory pilot. The workflow comparisons remain open.
+**Toolkit overview:** The [slides](reports/project/renewables_advisory_lab.pdf) and [presenter brief](docs/PROJECT_PRESENTER_BRIEF.md) show how the roles, skills and tools turn a brief into a reviewed investment case. The workflow comparisons remain open.
 
 ### M1 — Workflow and evaluation design
 - [x] **P3-M1-T01** Map a real public-data-only advisory workflow from client brief to decision memo.
@@ -228,5 +228,18 @@ Student authorized this extension on 2026-12-01 before M4; original M3's inspect
 
 ---
 
+## Forecast expansion
+
+The student requested a staged expansion of the forecasting tool. [Phase gates and collector](docs/FORECAST_EXPANSION.md)
+
+- [ ] **F1** Collect and audit CAISO demand and renewables forecasts. The collector and alignment are implemented and one complete prospective capture is eligible. Original pre-cutoff archive versions remain unverified in the sampled files.
+- [ ] **F2** Compare matched XGBoost backtests with and without forecast net load. The runner is implemented and tested. One forecast date passed the cutoff audit, with zero matched observed outcomes so far.
+- [ ] **F3** Extend coverage and test dated gas, hydro, import and outage inputs. Tested 333 matched next-day forecasts and two 12-month issue windows using archived CAISO outages, EIA outlooks and planned California solar additions. Regional gas and CAISO imports still need publication-vintage evidence. [Results and commands](docs/FORECAST_EXPANSION.md#f3--market-context)
+- [ ] **F4** Calibrate prediction ranges and compare paired hourly scenarios for storage. Replayed 60 matched days and checked coverage, width and storage margin for two solar-to-battery sizes. [Results and command](docs/FORECAST_EXPANSION.md#f4--forecast-ranges-and-storage-decisions)
+- [ ] **F5** Compare multi-horizon models. The solar CNN/XGBoost blend led the 333-day replay and runs experimentally in Predict and the advisory tool. Ridge led the separate 332-day wind replay. Battery dispatch ranks the hourly price forecasts, and longer horizons use their own model evidence. [Results and commands](docs/FORECAST_EXPANSION.md#run-the-models-in-predict)
+
 ## Current next action
-Run and score the manual and general-purpose LLM baselines on the [two public briefs](advisory/examples/briefs.md). Compare the results with the [verified reference answers](reports/advisory/pilot_reference.md) before evaluating the guided workflow.
+
+Review the F5 forecasts and confirm the roadmap entry. Use the daily weather XGBoost forecast as a reference for the experimental solar blend. Reserve fresh delivery dates for prospective confirmation and keep collecting cutoff-verified net-load forecasts and observed capture prices for F2.
+
+For the advisory pilot, run the manual and general-purpose LLM baselines on the [two public briefs](advisory/examples/briefs.md) and compare with the [verified reference answers](reports/advisory/pilot_reference.md).
