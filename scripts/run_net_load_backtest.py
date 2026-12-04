@@ -15,14 +15,17 @@ from src.dashboard_data import market_history, source_paths
 from src.forecasting import daily_outcomes
 from src.forecasting_extended import features
 from src.forecasting_net_load import load_net_load_features, run_matched_backtest
+from src.gridstatus_net_load import load_versioned_features
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='Save the JSON report to this file.')
+    parser.add_argument('--gridstatus', type=Path, help='Use complete Grid Status forecast-query JSONL responses.')
     args = parser.parse_args()
     try:
-        net_load, coverage = load_net_load_features(ROOT)
+        net_load, coverage = (load_versioned_features(args.gridstatus) if args.gridstatus
+                              else load_net_load_features(ROOT))
         hourly = market_history(ROOT, pd.DataFrame())
         daily = (features(daily_outcomes(hourly)) if not hourly.empty
                  else pd.DataFrame({'actual': pd.Series(dtype=float)}, index=pd.DatetimeIndex([])))

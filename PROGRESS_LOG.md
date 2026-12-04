@@ -1,8 +1,8 @@
 # Progress Log
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 **Current working scope:** F5 — Multi-horizon neural forecast
-**Status:** The expanded F5 comparison and runnable model integration are pending student review. The experimental solar blend runs alongside daily weather XGBoost. Regional gas, CAISO imports, and the F2 net-load comparison still need cutoff-verified history.
+**Status:** The expanded F5 comparison and runnable model integration are pending student review. The December 4 F2 probe verified three complete publication-time samples from Grid Status. The full net-load comparison needs historical export or SQL access.
 
 ## Entries
 
@@ -418,6 +418,13 @@
 - Compared six wind forecasts over 332 matched days with 48 weekly fits. Ridge led at $7.72/MWh, with the fixed wind CNN/XGBoost blend at $8.37. The two wind neural options are available in Predict and Compare. The live advisory command ran Ridge at $41.24/MWh and the explicitly selected wind blend at $44.91 for December 4, using actual history through December 1. An independent run reproduced both wind artifacts. [Wind evidence](reports/f5_wind/summary.json)
 - Ordered the battery’s historical forecast options by hourly SP15 price MAE and settled dispatch against actual prices. Added the shared advisory horizon command for next-year and project-year estimates. The tested monthly next-year comparison selected Ridge. Cambium remains the project-year scenario default, with Ridge available for the long-run ML path. [Dashboard guide](docs/DASHBOARD_GUIDE.md) · [Advisory tools](advisory/README.md#tools)
 - All 197 tests passed with 436 warnings. Verified the solar comparison and wind, battery, and valuation controls in Streamlit, both advisory horizon commands, type checking, and whitespace checks. Rebuilt the toolkit deck with the live benchmark wording and confirmed the F5 winner remains visible on slide 7.
+
+### 2026-12-04 — F2 Grid Status publication-time check
+
+- Queried Grid Status through the authenticated advisory connection. Verified the November 13 cutoff pairing of 2DA load and the newest solar/wind forecast, excluded the later day-ahead load version, and retained both repeated Pacific hours on November 1. Three complete forecast days yielded two matched observed capture prices. The runner returned `insufficient_data`.
+- Added an archive importer for complete query responses. It selects the latest published version by 08:00 Pacific for every UTC delivery hour, reports missing dates, and rejects truncated batches and conflicting rows at the same publication time. Grid Status is checking the relationship between its publication field and CAISO’s original release time.
+- SQL was absent from the account’s MCP tool list. Bulk export returned a plan restriction, and 22 historical batch requests each indicated truncation at 240–243 rows. The captured samples and rejected batches remain in the ignored data directories. [F2 archive check](docs/FORECAST_EXPANSION.md#grid-status-publication-time-archive)
+- All 199 tests passed with 438 warnings. Type and whitespace checks passed. The real sample run retained 73 delivery hours and the importer rejected the truncated historical batch.
 
 ## Template for next entry
 ### YYYY-MM-DD — TASK-ID

@@ -63,6 +63,28 @@ Run from the repository root. The command reads local forecast audits and valida
 
 As of December 3, 2026, four cached audits yielded one verified forecast date and zero dates with a matched observed capture price. The scoring path has been exercised on synthetic data. The real run reports coverage only. As prospective delivery days finish, build their validated market data with `scripts/build_dataset.py` using a Pacific start date and an exclusive end date, then rerun the comparison.
 
+### Grid Status publication-time archive
+
+The December 4, 2026 probe used Grid Status’s stored `publish_time_utc` as the availability evidence. For operating day November 13, the 08:00 Pacific cutoff is **November 12 at 16:00 UTC**.
+
+| Series | Grid Status dataset | Area | Stored publication time, Pacific |
+|---|---|---|---|
+| Two-day load | `caiso_load_forecast_2_day` | `CA ISO-TAC` | November 11 at 09:10 |
+| Day-ahead load | `caiso_load_forecast_day_ahead` | `CA ISO-TAC` | November 12 at 09:10, after cutoff |
+| Solar and wind | `caiso_renewables_forecast_dam` | `CAISO` | November 12 at 07:00 |
+
+The renewable query returned eight forecast versions per hour on November 13, including the most recent eligible one. The same selection produced complete grids on January 2, 2025 (24 hours) and November 1, 2026 (25 hours). The latter retained both 01:00 Pacific intervals and has incomplete observed solar data in the market archive. The three sample dates yielded two matched capture-price outcomes and no F2 scores. Grid Status is checking how closely its publication timestamps track when CAISO actually made each version available. [Grid Status MCP documentation](https://docs.gridstatus.io/developers/ai-agents/mcp-server)
+
+For each dataset query, set the delivery start and exclusive end to the UTC equivalents of consecutive Pacific midnights. Filter load to `tac_area_name = CA ISO-TAC` and renewables to `location = CAISO`. Keep every returned version and save each full MCP result as one JSONL record with the submitted query fields under `args` and the response under `result`. The importer applies the cutoff per hour, takes the newest eligible version, and rejects truncated batches or conflicting values with the same timestamp. It computes the signed net-load proxy in MW from the three component forecasts. Store provider responses and sample outputs in the ignored data directories.
+
+```sh
+.venv/bin/python scripts/run_net_load_backtest.py \
+  --gridstatus data/raw/gridstatus_net_load/samples.jsonl \
+  --output data/processed/gridstatus_net_load/sample_backtest.json
+```
+
+The existing OAuth connection supports dataset queries. Its tool list did not expose SQL, and both bulk-export requests returned a plan restriction. All 22 larger trial queries reported truncation at 240–243 rows each. The next data requirement is a complete export or SQL access for the historical range. With that history, use the same importer and keep provider publication evidence distinct from the direct OASIS receipt audit.
+
 ## F3 · Market context
 
 The next-day experiment compares the existing recent-plus-weekly baseline and weather XGBoost with three otherwise identical XGBoost variants. Each adds one feature group. Every model uses the same forecast dates, and the XGBoost variants use the same training dates, hyperparameters and weekly refits. The most recent training outcome is at least three delivery days before the refit date. Archived outcomes can still contain revisions. January–September and October–November 2026 are two retrospective windows previously used in the weather study. [Weather study](M3_WEATHER_PROTOCOL.md)
